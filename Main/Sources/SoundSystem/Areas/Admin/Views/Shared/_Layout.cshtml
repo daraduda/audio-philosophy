@@ -1,0 +1,61 @@
+﻿
+@using SoundSystem.Areas.Admin.Controllers.Helper.Html
+
+@{
+	Layout = null;
+}
+
+<!DOCTYPE html>
+
+<html>
+<head>
+	<title>Главная</title>
+
+	<meta charset="utf-8" />
+	<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+	<meta name="viewport" content="width=device-width" />
+	<link rel="SHORTCUT ICON" href="@Url.Content("~/content/images/favicon.png")"/>
+
+	@Scripts.Render("~/bundles/admin-modernizr")
+
+	@Styles.Render("~/areas/admin/content/css/site-admin-default-styles")
+	@Styles.Render("~/areas/admin/content/css/site-admin-master")
+    @Styles.Render("~/content/widgets/items_views/css/items-views.css")
+
+
+    @RenderSection("CssSection", false)
+</head>
+	<body>
+		<div class="page">
+			<div class="top">
+				<div class="logo">
+					<a href="@Url.Action("Dashboard","Home")"><img src="@Url.Content("~/Areas/Admin/Content/images/logo.png")" alt="audiophilosophie" /></a>
+				</div>
+
+				@Html.Partial("Partials/UserNavigation")
+				@Html.Partial("Partials/SearchForm")
+				@Html.Partial("Partials/Navigation")
+				@Html.Partial("Partials/SettingsNavigation")
+			</div>
+
+			<div class="message-content">
+				@Html.Messages()
+			</div>
+
+			<div class="clear"></div>
+
+			<div class="content">
+				@RenderBody()
+				<div class="clear"></div>
+			</div>
+		</div>
+
+		<div class="bottom">
+			<p class="support">Kontakt Unterstützung: <a href="mailto:support@audiophilosophie.com" class="email-support">E-mail</a> | +49</p>
+			<p class="copyright">© Alle Rechte vorbehalten 2004-@DateTime.Now.Year Audiophilosophie®</p>
+		</div>
+
+		@Scripts.Render("~/bundles/site-admin-default-scripts")
+		@RenderSection("ScriptSection", false)
+	</body>
+</html>

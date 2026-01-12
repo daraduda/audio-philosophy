@@ -1,0 +1,13 @@
+﻿@using Model.Properties
+
+@using SoundSystem.Areas.Admin.Controllers.Helper
+<nav>
+	<ul class="l-menu">
+		<li class="l-menu-item"><a class="l-menu-item-link @if (LocalizationHelper.IsCurrentController("Home", ViewContext)){ <text>selected</text> }" href="@Url.Action("Dashboard", "Home")">@CommonResources.Home.ToUpper()</a></li>
+		@*<li class="l-menu-item"><a class="l-menu-item-link @if (LocalizationHelper.IsCurrentController("News", ViewContext)){ <text>selected</text> }" href="@Url.Action("List", "News")">@Common.News.ToUpper()</a></li>
+		<li class="l-menu-item"><a class="l-menu-item-link @if (LocalizationHelper.IsCurrentController("Articles", ViewContext)) { <text>selected</text> }" href="@Url.Action("List", "Articles")">@Common.Articles.ToUpper()</a></li>
+		<li class="l-menu-item"><a class="l-menu-item-link @if (LocalizationHelper.IsCurrentController("Presentations", ViewContext)) { <text>selected</text> }" href="@Url.Action("List", "Presentations")">@Common.Presentations.ToUpper()</a></li>
+		<li class="l-menu-item"><a class="l-menu-item-link @if (LocalizationHelper.IsCurrentController("Educations", ViewContext)) { <text>selected</text> }" href="@Url.Action("List", "Educations")">@Common.Educations.ToUpper()</a></li>*@
+		<li class="l-menu-item"><a class="l-menu-item-link @if (LocalizationHelper.IsCurrentController("Sections", ViewContext) || LocalizationHelper.IsCurrentController("HtmlContents", ViewContext)) { <text>selected</text> }" href="@Url.Action("Section", "Sections")">@CommonResources.OtherSections.ToUpper()</a></li>
+	</ul>
+</nav>

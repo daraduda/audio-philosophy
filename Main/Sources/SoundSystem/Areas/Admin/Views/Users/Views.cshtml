@@ -1,0 +1,61 @@
+﻿@using BizicoSoft.Solution.Web.Helpers.Html
+@using Model
+@using Model.Properties
+
+@model Users
+
+@{
+	ViewBag.Title = "Изменить пароль";
+	Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+
+<div class="command-conetnt">
+	<a href="@Url.Action("Edit", "Users", new { id = Model.Id })" class="btn">@CommonResources.Edit</a>
+	<a href="javascript:window.print();" class="btn">@CommonResources.Print</a>
+</div>
+
+<div class="title">@CommonResources.User</div>
+
+<div class="clear"></div>
+
+@Html.Breadcrumb()
+
+<div id="top-content">
+	<div class="left left-content">
+		<div>
+			<div class="left fBold f14">@CommonResources.Id:&nbsp;</div>
+			<div class="left f14">@Model.Id</div>
+			<div class="clear"></div>
+		</div>
+		<div class="clear"></div>
+	</div>
+
+	<div class="left right-content">
+		<div>
+			<div class="left fBold f14">@CommonResources.CreateDate:&nbsp;</div>
+			<div class="left f14">@Model.CreateDate</div>
+			<div class="clear"></div>
+		</div>
+	</div>
+	<div class="clear">&nbsp;</div>
+</div>
+
+<div id="data-content">
+	<div class="top-10">
+		<div class="left fBold">@CommonResources.Status:</div><br />
+		<div class="fArial f12">@Model.StatusToString()</div>
+		<div class="clear"></div>
+	</div>
+
+	<div class="top-10">
+		<div class="left fBold">@CommonResources.Login:</div><br />
+		<div class="fArial f12">@Model.Login</div>
+		<div class="clear"></div>
+	</div>
+
+	<div class="top-10 width-700">
+		<div class="left fBold">@CommonResources.Password:</div><br />
+		<div class="fArial f12 width-700">@Model.GetPasswordStars()</div>
+		<div class="clear"></div>
+	</div>
+</div>

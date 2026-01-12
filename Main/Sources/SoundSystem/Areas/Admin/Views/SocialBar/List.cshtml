@@ -1,0 +1,34 @@
+﻿@using BizicoSoft.Solution.Web.Helpers.Html
+@using Model.Properties
+
+@{
+	ViewBag.Title = CommonResources.Files;
+	Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+
+<div class="command-conetnt">
+	<a href="@Url.Action("Add", "SocialBar")" class="btn">@CommonResources.Add</a>
+</div>
+
+<div class="title">@CommonResources.SocialBar</div>
+
+<div class="clear"></div>
+
+@Html.Breadcrumb()
+
+<div class="clear"></div>
+<br />
+<div id="tableContent">
+		<table class="fArial f12" id="tableInner">
+			<thead>
+				<tr>
+					<th class="Cell_125">@CommonResources.FileType</th>
+					<th class="Cell_180">@CommonResources.FileName</th>
+					<th class="Cell_125">@CommonResources.Description</th>
+					<th class="Cell_50">@CommonResources.CreateDate</th>
+				</tr>
+			</thead>
+			<tbody>
+		</tbody>
+	</table>
+</div>

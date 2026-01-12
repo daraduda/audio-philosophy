@@ -1,0 +1,59 @@
+﻿@using BizicoSoft.Solution.Web.Helpers.Html
+@using Model
+@using Model.Properties
+
+@{
+	ViewBag.Title = CommonResources.SocialButtons;
+	Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+
+<div class="command-conetnt">
+	<a href="@Url.Action("Add", "SocialButtons")" class="btn">@CommonResources.Add</a>
+</div>
+
+<div class="title">@CommonResources.SocialButtons</div>
+
+<div class="clear"></div>
+
+@Html.Breadcrumb()
+
+<div class="clear"></div>
+<br />
+<div id="tableContent">
+	<table class="fArial f12" id="tableInner">
+		<thead>
+			<tr>
+				<th class="Cell_125">@CommonResources.Name</th>
+				<th class="Cell_180">@CommonResources.Html</th>
+				<th class="Cell_125">@CommonResources.Order</th>
+				<th class="Cell_125">@CommonResources.Status</th>
+			</tr>
+		</thead>
+		<tbody>
+				@{
+					string cssClass = "pos";
+					bool isRowColor = false;
+				}
+
+				@foreach (SocialButtons item in Model.SocialButtons)
+				{
+					cssClass = (isRowColor = !isRowColor) ? "pos" : "rowColor";
+					<tr class="@cssClass">
+						<td class="Cell_125">
+							<a class = "linkColor" href="@Url.Action("Views", "SocialButtons", new { id = item.Id })">@item.Name</a>
+						</td>
+						<td class="Cell_180">
+							@Html.Raw(item.InnerHtml)
+						</td>
+						<td class="Cell_125">
+							@item.Order
+						</td>
+						<td class="Cell_125">
+							@item.StatusToString()
+						</td>
+					</tr>
+					<tr></tr>
+				}
+		</tbody>
+	</table>
+</div>

@@ -1,0 +1,26 @@
+﻿@using BizicoSoft.Core.Paging
+@using BizicoSoft.Solution.Web.MvcPaging
+@using Model.Properties
+
+@model  PagedList<Model.HtmlContents>
+
+<div id="pagerInfo">
+	@string.Format(CommonResources.TotalRecords, Model.TotalItemCount, Model.CurrentPageIndex, Model.TotalPageCount)
+</div>
+
+<div id="pager">
+	@Html.Pager(Model, new PagerOptions { PageIndexParameterName = "page",
+											AutoHide = true,
+											CurrentPagerItemWrapperFormatString = CommonResources.CurrentPagerItemWrapperFormatString,
+											CssClass = "linkColor",
+											FirstPageText = CommonResources.FirstPageText,
+											PrevPageText = CommonResources.PrevPageText,
+											NextPageText = CommonResources.NextPageText,
+											LastPageText = CommonResources.LastPageText,
+											ShowPageIndexBox = true,
+											PageIndexBoxType = PageIndexBoxType.DropDownList,
+											ShowGoButton = false,
+											PageIndexBoxWrapperFormatString = CommonResources.GoToPage
+										})
+</div>
+

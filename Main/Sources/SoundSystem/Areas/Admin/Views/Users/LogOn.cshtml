@@ -1,0 +1,27 @@
+﻿@{
+	ViewBag.Title = "LogOn";
+	Layout = "~/Areas/Admin/Views/Shared/_LayoutUsers.cshtml";
+}
+
+<div id="content-login">
+	<h2>Вход</h2>
+
+	<br />
+
+	@using (Html.BeginForm("LogOn", "Users", FormMethod.Post, new {id = "LogOnForm"}))
+	{
+	    <div>
+	        @Html.TextBox("Login", null, new {@class = "globalInput", placeholder = "Логин"})
+	    </div>
+	    <div>
+	        @Html.Password("Password", null, new {@class = "globalInput", placeholder = "Пароль"})
+	    </div>
+	    <div>
+	        @Html.DropDownList("Language", (SelectList) ViewBag.Languages)
+	    </div>
+
+	    <div class="right mtop10">
+	        <a id="log-on-submit" class="btn">Войти</a>
+	    </div>
+	}
+</div>

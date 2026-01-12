@@ -1,0 +1,48 @@
+﻿@using BizicoSoft.Solution.Web.Helpers.Html
+@using Model
+@using Model.Properties
+
+@model Model.Filters.FileManagerFilter
+
+<div class="command-conetnt">
+	<a href="@Url.Action("AddDirectory", "FileManager")" class="btn">@CommonResources.CreateDirectory</a>
+</div>
+
+<div class="title">@CommonResources.Directories</div>
+
+<div class="clear"></div>
+
+@Html.Breadcrumb()
+
+<div class="clear"></div>
+<br />
+<div id="tableContent">
+		<table class="fArial f12" id="tableInner">
+			<thead>
+				<tr>
+					<th class="Cell_125">@CommonResources.DirectoryName</th>
+					<th class="Cell_50">@CommonResources.Amount @CommonResources.Files</th>
+					<th class="Cell_50">@CommonResources.CreateDate</th>
+				</tr>
+			</thead>
+			<tbody>
+				@{
+					string cssClass = "pos";
+					bool isRowColor = false;
+				}
+
+				@foreach (DirectoryInfo item in Model.DirectoryInfos) {
+					cssClass = (isRowColor = !isRowColor) ? "pos" : "rowColor";
+					<tr class="@cssClass">
+						<td class="Cell_125">
+							<a class="linkColor" href="@Url.Action("List", "FileManager", new { partialTypeEnum = ModelEnums.PartialTypeEnum.Files, path = item.FullName })">@item.Name</a>
+						</td>
+						<td class="Cell_50">
+							@Html.Raw(item.GetFiles().Count())
+						</td>
+						<td class="Cell_50">@item.CreationTime</td>
+					</tr>
+				}
+		</tbody>
+	</table>
+</div>

@@ -1,0 +1,59 @@
+﻿@using BizicoSoft.Solution.Web.Helpers.Html
+@using Model.Properties
+
+@{
+	ViewBag.Title = CommonResources.Add;
+	Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+
+<div class="command-conetnt">
+	<a id="directory-submit" class="btn">@CommonResources.Create</a>
+	<a onclick="javascript:cancel();" class="btn">@CommonResources.Cancel</a>
+</div>
+
+<div class="title">@CommonResources.Directory</div>
+
+<div class="clear"></div>
+
+@Html.Breadcrumb()
+
+<div id="top-content">
+	<div class="left left-content">
+		<div>
+			<div class="left fBold f14">@CommonResources.Name:&nbsp;</div>
+			<div class="left f14">@CommonResources.Empty</div>
+			<div class="clear"></div>
+		</div>
+		<div class="clear"></div>
+	</div>
+
+	<div class="left left-content">
+		<div>
+			<div class="left fBold f14">@CommonResources.CreateDate:&nbsp;</div>
+			<div class="left f14">@DateTime.Now</div>
+			<div class="clear"></div>
+		</div>
+	</div>
+	<div class="clear"></div>
+</div>
+
+<div id="data-content">
+	@using (Html.BeginForm("AddDirectory", "FileManager", FormMethod.Post, new { id = "DirectoryForm" }))
+	{
+		<div class="top-10">
+			<div class="left fBold">@CommonResources.FileName: </div><br />
+			<div class="fArial f12">
+				@Html.TextBox("DirectoryNameTextBox", null, new { id = "DirectoryNameTextBoxId" })
+				<div class="errormsg f12 errorTextArea">
+				</div>
+			</div>
+
+			<div class="clear"></div>
+		</div>
+	}
+</div>
+
+@section ScriptSection
+{
+	@Scripts.Render("~/bundles/site-admin-edit-scripts")
+}

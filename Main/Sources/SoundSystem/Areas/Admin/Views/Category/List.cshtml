@@ -1,0 +1,64 @@
+﻿@using System.Web.Mvc.Html
+
+@using BizicoSoft.Core.Paging
+@using BizicoSoft.Solution.Web.Helpers.Html
+@using Model.Properties
+
+@model PagedList<Model.Category>
+
+@{
+	ViewBag.Title = CommonResources.Categories;
+	Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+
+<div class="command-conetnt">
+	<a href="@Url.Action("Add", "Category")" class="btn">@CommonResources.Add</a>
+</div>
+
+<div class="title">@CommonResources.Categories</div>
+
+<div class="clear"></div>
+
+@Html.Breadcrumb()
+
+<div id="tableContent">
+	@Html.Partial("Partials/Pager", Model)
+
+	<div class="clear"></div>
+
+	<table class="fArial f12" id="tableInner">
+		<thead>
+			<tr>
+				<th class="Cell_155">@CommonResources.Name</th>
+				<th class="Cell_50">@CommonResources.CreateDate</th>
+			</tr>
+		</thead>
+		<tbody>
+			@{
+				string cssClass = "pos";
+				bool isRowColor = false;
+			}
+
+			@foreach (var item in Model) {
+				cssClass = (isRowColor = !isRowColor) ? "pos" : "rowColor";
+				<tr class="@cssClass">
+					<td class="Cell_180">
+						<div class="Cell_180" style="display: inline;">
+                            @if (item.Translations.Count > 0)
+                            {
+							    <a href="@Url.Action("Views", "Category", new { id = item.Id })">@item.Translations.Single().Name</a>
+                            }
+						</div>
+					</td>
+					<td class="Cell_50">@item.CreateDate.ToShortDateString()</td>
+				</tr>
+				<tr></tr>
+			}
+		</tbody>
+	</table>
+
+	<br />
+	@Html.Partial("Partials/Pager", Model)
+
+	<div class="clear"></div>
+</div>

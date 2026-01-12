@@ -1,0 +1,83 @@
+﻿@using BizicoSoft.Solution.Web.Helpers.Html
+@using Model.Properties
+
+@model Model.Features
+
+@{
+    ViewBag.Title = CommonResources.Features;
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+    string srcValidateLocalization = "~/areas/admin/content/scripts/common/messages_" + ViewBag.CurrentCulture + ".js";
+}
+
+<div class="command-conetnt">
+    <a id="articles-submit" class="btn">@CommonResources.Save</a>
+    <a onclick="javascript:cancel();" class="btn">@CommonResources.Cancel</a>
+</div>
+
+<div class="title">@CommonResources.Edit @CommonResources.Features.ToLower()</div>
+
+<div class="clear"></div>
+
+@Html.Breadcrumb()
+
+<div id="top-content">
+    <div class="left left-content">
+        <div>
+            <div class="left fBold f14">@CommonResources.Id:&nbsp;</div>
+            <div class="left f14">@Model.Id</div>
+            <div class="clear"></div>
+        </div>
+        <div class="clear"></div>
+    </div>
+
+    <div class="left left-content">
+        <div>
+            <div class="left fBold f14">@CommonResources.CreateDate:&nbsp;</div>
+            <div class="left f14">@Model.CreateDate</div>
+            <div class="clear"></div>
+        </div>
+    </div>
+    <div class="clear"></div>
+</div>
+
+<div id="data-content">
+    @using (Html.BeginForm("EditFeatures", "Articles", FormMethod.Post, new { id = "ArticlesForm" }))
+    {
+        @Html.HiddenFor(model => Model.Id)
+
+        <input type="hidden" value="@ViewBag.IdItem" name="IdItem" />
+
+        <div class="top-10">
+            <div class="left fBold">@CommonResources.Name: </div><br />
+            <div class="fArial f12">
+                @Html.TextBox("TitleTextBox", Model.Name)
+                <div class="errormsg"></div>
+            </div>
+
+            <div class="clear"></div>
+        </div>
+
+        <div class="top-10">
+            <div class="left fBold">@CommonResources.Description: </div><br />
+            <div class="fArial f12">
+                @Html.TextArea("DescriptionTextArea", Model.Value, new { id = "DescriptionTextAreaId", name = "DescriptionTextArea" })
+                <div class="errormsg f12 errorTextArea">
+                </div>
+            </div>
+
+            <div class="clear"></div>
+        </div>
+    }
+</div>
+<div class="clear"></div>
+
+@section ScriptSection
+{
+    @Scripts.Render("~/bundles/site-admin-edit-scripts")
+
+    @if (ViewBag.CurrentCulture != "en")
+    {
+        @Scripts.Render(srcValidateLocalization);
+    }
+}
+

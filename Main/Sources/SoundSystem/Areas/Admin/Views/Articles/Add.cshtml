@@ -1,0 +1,173 @@
+﻿@using Admin.Controllers.Helpers.Html
+@using BizicoSoft.Solution.Web.Helpers.Html
+@using Model.Properties
+
+@model Model.Items
+
+@{
+    ViewBag.Title = CommonResources.Add;
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+    string srcValidateLocalization = "~/areas/admin/content/scripts/common/messages_" + ViewBag.CurrentCulture + ".js";
+}
+
+<div class="command-conetnt">
+    <a id="articles-features-add" class="btn">@CommonResources.Add @CommonResources.Features</a>
+    <a id="articles-submit" class="btn">@CommonResources.Save</a>
+    <a onclick="javascript:cancel();" class="btn">@CommonResources.Cancel</a>
+</div>
+
+<div class="title">@CommonResources.Category</div>
+
+<div class="clear"></div>
+
+@Html.Breadcrumb()
+
+<div id="top-content">
+    <div class="left left-content">
+        <div>
+            <div class="left fBold f14">@CommonResources.Id:&nbsp;</div>
+            <div class="left f14">@CommonResources.Empty</div>
+            <div class="clear"></div>
+        </div>
+        <div class="clear"></div>
+    </div>
+
+    <div class="left left-content">
+        <div>
+            <div class="left fBold f14">@CommonResources.CreateDate:&nbsp;</div>
+            <div class="left f14">@DateTime.Now</div>
+            <div class="clear"></div>
+        </div>
+    </div>
+    <div class="clear"></div>
+</div>
+
+<div style="display: none">
+    <div id="dialog-confirm" title="@CommonResources.Features">
+        <div class="catalog-features">
+
+            <input id="catalog-features-tr" type="hidden"
+                   data-tr-yes="@ViewBag.Add"
+                   data-tr-cancel="@ViewBag.Cancel" />
+
+            <div class="clear"></div>           
+
+            <table class="fArial f12 margin-b-30px table-wrapper dialog-features">
+                <thead>
+                    <tr>
+                        <th class="">#</th>
+                        <th class="Cell_155">@CommonResources.Name</th>
+                        <th class="Cell_155">@CommonResources.Description</th>
+                    </tr>
+                </thead>
+                <tbody>
+                </tbody>
+            </table>
+
+            <div class="dialog-features-info display-n">
+                @CommonResources.Empty!
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="data-content">
+    @using (Html.BeginForm("Add", "Articles", FormMethod.Post, new { enctype = "multipart/form-data", id = "ArticlesForm" }))
+    {
+        @Html.HiddenFor(model => Model.Category.Id)
+        @Html.Hidden("IdMainPhotos", 0)
+
+        <div class="top-10">
+            <div class="left fBold">@CommonResources.SelectLanguage:&nbsp;&nbsp;</div>
+            @Html.Language()
+            <div class="clear"></div>
+        </div>
+
+        <div class="top-10">
+            <div class="left fBold">@CommonResources.Name: </div><br />
+            <div class="fArial f12">
+                @Html.TextBox("TitleTextBox")
+                <div class="errormsg"></div>
+            </div>
+            <div class="clear"></div>
+        </div>
+
+        <div class="top-10">
+            <div class="left fBold">@CommonResources.Description:</div><br />
+            <div class="fArial f12">
+                @Html.TextArea("DescriptionTextArea", null, new { id = "DescriptionTextAreaId", name = "DescriptionTextArea" })
+                <div class="errormsg f12 errorTextArea"></div>
+            </div>
+
+            <div class="clear"></div>
+        </div>
+
+        <div class="top-10">
+            <div class="left fBold">@CommonResources.TechnologyDescription:</div><br />
+            <div class="fArial f12">
+                @Html.TextArea("TechnologyDescriptionTextArea", null, new { id = "TechnologyDescriptionTextAreaId", name = "TechnologyDescriptionTextArea" })
+                <div class="errormsg f12 errorTextArea"></div>
+            </div>
+
+            <div class="clear"></div>
+        </div>
+
+        <div id="tableContent">
+            <div class="catalog-features-table table-features display-n">
+                <div class="top-10">
+                    <div class="left fBold">@CommonResources.Features:</div><br />
+                    <div class="clear"></div>
+                </div>
+
+                <table class="fArial f12 margin-b-30px table-wrapper">
+                    <thead>
+                        <tr>
+                            <th class="features-table-th">@CommonResources.Name</th>
+                            <th class="features-table-th">@CommonResources.Description</th>
+                            <th class="padding-r-10px">@CommonResources.Deleted</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+
+            <div class="images-view-edit">
+                <div class="images-view-section">
+                    @for (int i = 1; i <= 3; i++)
+                    {
+                        <div class="image-tile zoom_img">
+                            <div class="radio-group">
+                                <input type="radio" class="vertical-a-b" name="radio" id="radio-@i" value ="@(i - 1)" @( i == 1 ? "checked" : "" )/>
+                                <label for="radio-@i">@CommonResources.Presentation</label>
+                            </div>
+                            <div class="image-add zoom_img">
+                                <div class="image-wrapper-@i">
+                                </div>
+                                <div id="uploader" class="image-upload-wrapper">
+                                    @Html.TextBox("FileNameTextBox" + i, null, new {type = "file", accept = ".jpg,.jpeg,.png", id = "fileInput-" + i, @class = "image-upload-" + i})
+                                    <button type="button" class="image-upload-btn-@i" data-pos="@i">@CommonResources.Upload</button>
+                                    <div class="errormsg"></div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+
+                </div>
+            </div>
+        </div>
+            }
+    </div>
+<div class="clear"></div>
+
+
+
+
+
+@section ScriptSection
+{
+    @Scripts.Render("~/bundles/site-admin-edit-scripts")
+
+    @if(ViewBag.CurrentCulture != "en") {
+        @Scripts.Render(srcValidateLocalization);
+    }
+}

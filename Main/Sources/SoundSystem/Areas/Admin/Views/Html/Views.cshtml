@@ -1,0 +1,71 @@
+﻿@using BizicoSoft.Solution.Web.Helpers.Html
+@using Model.Properties
+
+@{
+    ViewBag.Title = "Views";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+
+<div class="command-conetnt">
+    <a href="@Url.Action("Add", "Html")" class="btn">@CommonResources.Add</a>
+    <a href="@Url.Action("Edit", "Html", new { id = Model.Id })" class="btn">@CommonResources.Edit</a>
+    <a id="deleted-button" href="@Url.Action("Delete", "Html", new { id = Model.Id })" class="btn">@CommonResources.Deleted</a>
+    <a href="@Url.Action("List", "Html")" class="btn">@CommonResources.List</a>
+    <a href="javascript:window.print();" class="btn">@CommonResources.Print</a>
+</div>
+
+<div class="title">@CommonResources.HtmlContents</div>
+
+<div class="clear"></div>
+
+@Html.Breadcrumb()
+
+<div id="top-content">
+    <div class="left left-content">
+        <div>
+            <div class="left fBold f14">@CommonResources.Id:&nbsp;</div>
+            <div class="left f14">@Model.Id</div>
+            <div class="clear"></div>
+        </div>
+        <div class="clear"></div>
+    </div>
+
+    <div class="left right-content">
+        <div>
+            <div class="left fBold f14">@CommonResources.CreateDate:&nbsp;</div>
+            <div class="left f14">@Model.CreateDate</div>
+            <div class="clear"></div>
+        </div>
+    </div>
+    <div class="clear">&nbsp;</div>
+</div>
+
+<div id="data-content">
+    <div class="top-10">
+        <div class="left fBold">@CommonResources.UrlCode:</div><br />
+        <div class="fArial f12">@Model.CodeName</div>
+        <div class="clear"></div>
+    </div>
+    
+    @foreach (var translation in Model.Translations)
+    {
+        <div class="top-10">
+            <div class="left fBold">@CommonResources.Name:</div><br/>
+            <div class="fArial f12">@translation.Name</div>
+            <div class="clear"></div>
+        </div>
+
+        <div class="top-10">
+            <div class="left fBold">@CommonResources.Title:</div><br/>
+            <div class="fArial f12">@Html.Raw(translation.Title)</div>
+            <div class="clear"></div>
+        </div>
+
+        <div class="top-10 width-700">
+            <div class="left fBold">@CommonResources.Html:</div><br/>
+            <div class="fArial f12 width-700">@Html.Raw(translation.Html)</div>
+            <div class="clear"></div>
+        </div>
+    }
+</div>
+

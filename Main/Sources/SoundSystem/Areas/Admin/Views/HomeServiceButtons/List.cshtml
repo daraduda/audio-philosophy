@@ -1,0 +1,59 @@
+﻿@using Admin.Controllers.Helper
+@using BizicoSoft.Solution.Web.Helpers.Html
+@using Model.Properties
+
+@{
+	ViewBag.Title = CommonResources.HomeServiceButtons;
+	Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+
+<div class="command-conetnt">
+	<a href="@Url.Action("Add", "HomeServiceButtons")" class="btn">@CommonResources.Add</a>
+</div>
+
+<div class="title">@CommonResources.HomeServiceButtons</div>
+
+<div class="clear"></div>
+
+@Html.Breadcrumb()
+
+<div class="clear"></div>
+<br />
+<div id="tableContent">
+	<table class="fArial f12" id="tableInner">
+		<thead>
+			<tr>
+				<th class="Cell_125">@CommonResources.Name</th>
+				<th class="Cell_80">@CommonResources.Image</th>
+				<th class="Cell_80">@CommonResources.Image (hover)</th>
+				<th class="Cell_20">@CommonResources.Order</th>
+			</tr>
+		</thead>
+		<tbody>
+				@{
+					string cssClass = "pos";
+					bool isRowColor = false;
+				}
+
+				@foreach (HomeServiceButtons item in Model.HomeServiceButtons)
+				{
+					cssClass = (isRowColor = !isRowColor) ? "pos" : "rowColor";
+					<tr class="@cssClass">
+						<td class="Cell_125">
+							<a class = "linkColor" href="@Url.Action("Views", "HomeServiceButtons", new { id = item.Id })">@item.Name</a>
+						</td>
+						<td class="Cell_80">
+							<img src="@FileManagerHelper.GetImageUrlLink("homeservicebuttons", item.FileName)" alt="@item.Name"/>
+						</td>
+						<td class="Cell_80">
+							<img src="@FileManagerHelper.GetImageUrlLink("homeservicebuttons", item.FileName)" alt="@item.Name"/>
+						</td>
+						<td class="Cell_20">
+							@item.Order
+						</td>
+					</tr>
+					<tr></tr>
+				}
+		</tbody>
+	</table>
+</div>

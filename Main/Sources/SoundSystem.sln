@@ -1,0 +1,43 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.36603.0 d17.14
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Model", "Model\Model.csproj", "{49CCEEDC-D4F6-40F6-A868-318E8FB27BBF}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Core", "Core", "{7C0B9205-0D45-4385-94FD-CB93A635ABE7}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Persistent", "Persistent\Persistent.csproj", "{8F4B3F3A-60E6-47D1-8B3A-3A123901EDB5}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SoundSystem", "SoundSystem\SoundSystem.csproj", "{B48B034D-65A1-4578-B1EF-5F11D7ADB9BA}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{49CCEEDC-D4F6-40F6-A868-318E8FB27BBF}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{49CCEEDC-D4F6-40F6-A868-318E8FB27BBF}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{49CCEEDC-D4F6-40F6-A868-318E8FB27BBF}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{49CCEEDC-D4F6-40F6-A868-318E8FB27BBF}.Release|Any CPU.Build.0 = Release|Any CPU
+		{8F4B3F3A-60E6-47D1-8B3A-3A123901EDB5}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{8F4B3F3A-60E6-47D1-8B3A-3A123901EDB5}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{8F4B3F3A-60E6-47D1-8B3A-3A123901EDB5}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{8F4B3F3A-60E6-47D1-8B3A-3A123901EDB5}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B48B034D-65A1-4578-B1EF-5F11D7ADB9BA}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B48B034D-65A1-4578-B1EF-5F11D7ADB9BA}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B48B034D-65A1-4578-B1EF-5F11D7ADB9BA}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B48B034D-65A1-4578-B1EF-5F11D7ADB9BA}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{49CCEEDC-D4F6-40F6-A868-318E8FB27BBF} = {7C0B9205-0D45-4385-94FD-CB93A635ABE7}
+		{8F4B3F3A-60E6-47D1-8B3A-3A123901EDB5} = {7C0B9205-0D45-4385-94FD-CB93A635ABE7}
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {4A1EFA9A-1882-4D9F-A88F-2D9B329BA7EB}
+	EndGlobalSection
+EndGlobal

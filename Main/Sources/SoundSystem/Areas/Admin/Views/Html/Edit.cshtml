@@ -1,0 +1,90 @@
+﻿@using BizicoSoft.Solution.Web.Helpers.Html
+@using Model.Properties
+
+@model Model.HtmlContents
+
+@{
+    ViewBag.Title = CommonResources.Edit;
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+
+<div class="command-conetnt">
+    <a id="html-contents-submit" class="btn">@CommonResources.Save</a>
+    <a onclick="javascript:cancel();" class="btn">@CommonResources.Cancel</a>
+</div>
+
+<div class="title">@CommonResources.HtmlContents</div>
+
+<div class="clear"></div>
+
+@Html.Breadcrumb()
+
+<div id="top-content">
+    <div class="left left-content">
+        <div>
+            <div class="left fBold f14">@CommonResources.Id:&nbsp;</div>
+            <div class="left f14">@Model.Id</div>
+            <div class="clear"></div>
+        </div>
+        <div class="clear"></div>
+    </div>
+
+    <div class="left left-content">
+        <div>
+            <div class="left fBold f14">@CommonResources.CreateDate:&nbsp;</div>
+            <div class="left f14">@Model.CreateDate</div>
+            <div class="clear"></div>
+        </div>
+    </div>
+    <div class="clear"></div>
+</div>
+
+<div id="data-content">
+    @using (Html.BeginForm("Edit", "Html", FormMethod.Post, new { id = "HtmlContentsForm" })) {
+        @Html.HiddenFor(model => Model.Id)
+        @Html.HiddenFor(model => Model.Translations)
+
+        <div class="top-10">
+            <div class="left fBold">@CommonResources.UrlCode: </div><br />
+            <div class="fArial f12">@Html.TextBox("UrlCodeTextBox", Model.CodeName)</div>
+
+            <div class="clear"></div>
+        </div>
+
+        <div class="top-10">
+            <div class="left fBold">@CommonResources.Name: </div><br />
+            <div class="fArial f12">@Html.TextBox("NameTextBox", Model.Translations.Single().Name)</div>
+
+            <div class="clear"></div>
+        </div>
+
+        <div class="top-10">
+            <div class="left fBold">@CommonResources.Title: </div><br />
+            <div class="fArial f12">
+                @Html.TextArea("TitleTextArea", Model.Translations.Single().Title, new { id = "TitleTextAreaId", name = "TitleTextArea" })
+                <div class="errormsg f12 errorTextArea">
+                </div>
+            </div>
+
+            <div class="clear"></div>
+        </div>
+
+        <div class="top-10">
+            <div class="left fBold">@CommonResources.Html:</div><br />
+            <div class="fArial f12">
+                @Html.TextArea("HtmlTextArea", Model.Translations.Single().Html, new { id = "HtmlTextAreaId", name = "HtmlTextArea" })
+                <div class="errormsg f12 errorTextArea">
+                </div>
+            </div>
+
+            <div class="clear"></div>
+        </div>
+    }
+</div>
+<div class="clear"></div>
+
+@section ScriptSection
+{
+    @Scripts.Render("~/bundles/site-admin-edit-scripts")
+}
+

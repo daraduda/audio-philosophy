@@ -1,0 +1,126 @@
+﻿@using BizicoSoft.Solution.Web.Helpers.Html
+@using Model.Properties
+
+@model HomeServiceButtons
+
+@{
+	ViewBag.Title = CommonResources.Add;
+	Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+
+<div class="command-conetnt">
+	<a id="service-button-submit" class="btn">@CommonResources.Save</a>
+	<a onclick="javascript:cancel();" class="btn">@CommonResources.Cancel</a>
+</div>
+
+<div class="title">@CommonResources.HomeServiceButtons</div>
+
+<div class="clear"></div>
+
+@Html.Breadcrumb()
+
+<div id="top-content">
+	<div class="left left-content">
+		<div>
+			<div class="left fBold f14">@CommonResources.Id:&nbsp;</div>
+			<div class="left f14">@CommonResources.Empty</div>
+			<div class="clear"></div>
+		</div>
+		<div class="clear"></div>
+	</div>
+
+	<div class="left left-content">
+		<div>
+			<div class="left fBold f14">@CommonResources.CreateDate:&nbsp;</div>
+			<div class="left f14">@DateTime.Now</div>
+			<div class="clear"></div>
+		</div>
+	</div>
+	<div class="clear"></div>
+</div>
+
+<div id="data-content">
+	@using (Html.BeginForm("Add", "HomeServiceButtons", FormMethod.Post, new { id = "HomeServiceButtonForm", enctype = "multipart/form-data" })) {
+		<div class="top-10">
+			<div class="left fBold">@CommonResources.Order: </div><br />
+			<div class="fArial f12">
+				@Html.TextBox("HomeServiceButtonOrderTextBox")
+				<div class="errormsg f12 errorTextArea">
+				</div>
+			</div>
+
+			<div class="clear"></div>
+		</div>
+
+		<div class="top-10">
+			<div class="left fBold">@CommonResources.UrlLink: </div><br />
+			<div class="fArial f12">
+				@Html.TextBox("HomeServiceButtonReferenceTextBox")
+				<div class="errormsg f12 errorTextArea">
+				</div>
+			</div>
+
+			<div class="clear"></div>
+		</div>
+
+		<div class="top-10">
+			<div class="left fBold">@CommonResources.Name: </div><br />
+			<div class="fArial f12">
+				@Html.TextBox("HomeServiceButtonNameTextBox")
+				<div class="errormsg f12 errorTextArea">
+				</div>
+			</div>
+
+			<div class="clear"></div>
+		</div>
+
+		<div class="top-10">
+			<div class="left fBold">@CommonResources.Title (Russian): </div><br />
+			<div class="fArial f12">
+				@Html.TextBox("HomeServiceButtonTitleRuTextBox")
+				<div class="errormsg f12 errorTextArea">
+				</div>
+			</div>
+
+			<div class="clear"></div>
+		</div>
+
+		<div class="top-10">
+			<div class="left fBold">@CommonResources.Title (English): </div><br />
+			<div class="fArial f12">
+				@Html.TextBox("HomeServiceButtonTitleEnTextBox")
+				<div class="errormsg f12 errorTextArea">
+				</div>
+			</div>
+
+			<div class="clear"></div>
+		</div>
+
+		<div class="top-10">
+			<div class="left fBold">@CommonResources.Image: </div><br />
+			<div class="fArial f12">
+				@Html.TextBox("HomeServiceButtonImagePathTextBox", null, new { id = "HomeServiceButtonImagePathId", type = "file" })
+				<div class="errormsg f12 errorTextArea">
+				</div>
+			</div>
+
+			<div class="clear"></div>
+		</div>
+
+		<div class="top-10">
+			<div class="left fBold">@CommonResources.Image (Hover): </div><br />
+			<div class="fArial f12">
+				@Html.TextBox("HomeServiceButtonImageHoverPathTextBox", null, new { id = "HomeServiceButtonImageHoverPathId", type = "file" })
+				<div class="errormsg f12 errorTextArea">
+				</div>
+			</div>
+
+			<div class="clear"></div>
+		</div>
+	}
+</div>
+
+@section ScriptSection
+{
+	@Scripts.Render("~/bundles/site-admin-edit-scripts")
+}

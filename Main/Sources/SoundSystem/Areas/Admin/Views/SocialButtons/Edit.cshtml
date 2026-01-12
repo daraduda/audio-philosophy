@@ -1,0 +1,93 @@
+﻿@using BizicoSoft.Solution.Web.Helpers.Html
+@using Model
+@using Model.Properties
+
+@model SocialButtons
+
+@{
+	ViewBag.Title = CommonResources.Edit;
+	Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+
+<div class="command-conetnt">
+	<a id="social-buttons-submit" class="btn">@CommonResources.Save</a>
+	<a onclick="javascript:cancel();" class="btn">@CommonResources.Cancel</a>
+</div>
+
+<div class="title">@CommonResources.SocialButtons</div>
+
+<div class="clear"></div>
+
+@Html.Breadcrumb()
+
+<div id="top-content">
+	<div class="left left-content">
+		<div>
+			<div class="left fBold f14">@CommonResources.Id:&nbsp;</div>
+			<div class="left f14">@Model.Id</div>
+			<div class="clear"></div>
+		</div>
+		<div class="clear"></div>
+	</div>
+
+	<div class="left left-content">
+		<div>
+			<div class="left fBold f14">@CommonResources.CreateDate:&nbsp;</div>
+			<div class="left f14">@Model.CreateDate</div>
+			<div class="clear"></div>
+		</div>
+	</div>
+	<div class="clear"></div>
+</div>
+
+<div id="data-content">
+	@using (Html.BeginForm("Edit", "SocialButtons", FormMethod.Post, new { id = "SocialButtonsForm" })) {
+		@Html.HiddenFor(model => Model.Id)
+
+		<div class="top-10">
+			<div class="left fBold">@CommonResources.Name: </div><br />
+			<div class="fArial f12">
+				@Html.TextBox("SocialNameTextBox", Model.Name)
+				<div class="errormsg f12 errorTextArea">
+				</div>
+			</div>
+
+			<div class="clear"></div>
+		</div>
+
+		<div class="top-10">
+			<div class="left fBold">@CommonResources.Order: </div><br />
+			<div class="fArial f12">
+				@Html.TextBox("SocialOrderTextBox", Model.Order)
+				<div class="errormsg f12 errorTextArea">
+				</div>
+			</div>
+
+			<div class="clear"></div>
+		</div>
+
+		<div class="top-10">
+			<div class="left fBold">@CommonResources.Status: </div><br />
+			<div class="fArial f12">
+				@Html.DropDownList("SocialStatusDropDownList", (SelectList) ViewBag.Status)</div>
+
+			<div class="clear"></div>
+		</div>
+
+		<div class="top-10">
+			<div class="left fBold">@CommonResources.Html:</div><br />
+			<div class="fArial f12">
+				@Html.TextArea("SocialInnerHtmlTextArea", Model.InnerHtml)
+				<div class="errormsg f12 errorTextArea">
+				</div>
+			</div>
+
+			<div class="clear"></div>
+		</div>
+	}
+</div>
+
+@section ScriptSection
+{
+	@Scripts.Render("~/bundles/site-admin-edit-scripts")
+}

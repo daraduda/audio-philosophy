@@ -1,0 +1,26 @@
+﻿@using Model
+@using Model.Properties
+
+@{
+	ViewBag.Title = "Панель";
+	Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+
+<div class="mleft20 mtop20 f18 fBold">
+    <a href="@Url.Action("List", "Category", new { partialTypeEnum =  ModelEnums.PartitionEnum.Categories })">
+        <div class="w8-button">@CommonResources.Categories</div>
+    </a>
+
+    <a href="@Url.Action("List", "Html")">
+        <div class="w8-button">@CommonResources.HtmlContents</div>
+    </a>
+
+    <a href="@Url.Action("List", "FileManager", new {partialTypeEnum = ModelEnums.PartialTypeEnum.Directory})">
+        <div class="w8-button">@CommonResources.FileManager</div>
+    </a>
+
+
+    @*<a href="@Url.Action("List", "SocialButtons")">
+		<div class="w8-button">@CommonRes.SocialButtons</div>
+	</a>*@
+</div>
