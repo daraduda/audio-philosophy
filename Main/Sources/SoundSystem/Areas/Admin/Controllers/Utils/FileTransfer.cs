@@ -11,11 +11,11 @@ namespace SoundSystem.Areas.Admin.Controllers.Utils
 {
     public static class FileTransfer
     {
-        public const string ImagesDirectoryFull = "\\Content\\Uploads\\Sites\\images\\items\\booster\\";
-        public const string ImagesDirectoryCategoryFull = "\\Content\\Uploads\\Sites\\images\\categories\\";
-        public const string ImageDefaultCategory = "\\Content\\Uploads\\Sites\\images\\categories\\Defaults.jpeg";
-        public const string ImagesDirectoryCategoryPath = "Sites\\images\\categories";
-        public const string ImagesDirectoryPath = "Sites\\images\\items\\booster";
+        public const string ImagesDirectoryFull = "/Content/Uploads/Sites/images/items/booster/";
+        public const string ImagesDirectoryCategoryFull = "/Content/Uploads/Sites/images/categories/";
+        public const string ImageDefaultCategory = "/Content/Uploads/Sites/images/categories/Defaults.jpeg";
+        public const string ImagesDirectoryCategoryPath = "Sites/images/categories";
+        public const string ImagesDirectoryPath = "Sites/images/items/booster";
 
         private static readonly IList<UploadFileInfo> _uploadFileInfos = new List<UploadFileInfo>();
 

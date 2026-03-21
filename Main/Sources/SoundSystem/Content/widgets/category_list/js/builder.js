@@ -10,7 +10,7 @@ function GetCategories() {
 		success: function (data) {
 		    $.each(data, function (i, item) {
 		        if (item.IsShowCategory) {
-		            var imagePath = host + item.ImagePath;
+		            var imagePath = host + item.ImagePath.replace(/^content\/uploads\/sites/i, 'Content/Uploads/Sites');
 
 		            var url = host + "products/" + item.Id + "/" + item.Translations[0].Name.seoURL(options);
 

@@ -20,7 +20,7 @@ function GetDetailItems() {
             $(".title").append("<p>Model: " + data.Name + "</p>");
 
 			$.each(data.Photos, function (i, item) {
-				var imagePath = host + item.FileName;
+			var imagePath = host + item.FileName.replace(/\\/g, '/');
 				imgHtml = "<img width='' height='' src='" + imagePath + "'/>";
 
 				if (i == 0) {
