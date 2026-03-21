@@ -1,0 +1,33 @@
+﻿#items-list-id {
+	clear: both; 
+	margin-bottom: 20px;
+	text-align: center;
+}
+
+#items-list-id .title {
+	font-weight: bold;
+	border: 1px;
+	border-style:solid;
+	background: #d6d6d8;
+	border-color: #d6d6d8;
+	text-align: left;
+	margin-left: 15%;
+	width: 75%;
+	margin-top: 20px;
+}
+
+#items-list-id .title-text {
+	font-size: 18px;
+	padding: 6px;
+}
+
+#items-list-element:hover {
+    background: #d6d6d8;
+    border: 2px;
+    border-style: solid;
+    border-color: #c7c7c7;
+}
+
+#item-list-name {
+	font-weight: bold;
+}

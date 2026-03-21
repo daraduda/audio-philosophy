@@ -1,0 +1,126 @@
+﻿@using BizicoSoft.Solution.Web.Helpers.Html
+@using Model.Properties
+
+@model Model.Items
+
+@{
+    ViewBag.Title = CommonResources.Views; 
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+
+<div class="command-conetnt">
+    <a href="@Url.Action("Edit", "Articles", new { id = Model.Id })" class="btn">@CommonResources.Edit</a>
+    <a id="deleted-button" data-tr="@ViewBag.ConfirmDelete" href="@Url.Action("Delete", "Articles", new { id = Model.Id })" class="btn">@CommonResources.Deleted</a>
+    <a href="@Url.Action("List", "Articles", new { id = Model.Category.Id })" class="btn">@CommonResources.List</a>
+    <a href="javascript:window.print();" class="btn">@CommonResources.Print</a>
+</div>
+
+<div class="title">@CommonResources.Description</div>
+
+<div class="clear"></div>
+
+@Html.Breadcrumb()
+
+<div id="top-content">
+    <div class="left left-content">
+        <div>
+            <div class="left fBold f14">@CommonResources.Id:&nbsp;</div>
+            <div class="left f14">@Model.Id</div>
+            <div class="clear"></div>
+        </div>
+        <div class="clear"></div>
+    </div>
+
+    <div class="left right-content">
+        <div>
+            <div class="left fBold f14">@CommonResources.CreateDate:&nbsp;</div>
+            <div class="left f14">@Model.CreateDate</div>
+            <div class="clear"></div>
+        </div>
+    </div>
+    <div class="clear">&nbsp;</div>
+</div>
+
+<div id="data-content">
+    <div class="top-10">
+        <div class="left fBold">@CommonResources.Name:</div><br />
+        <div class="fArial f12">@Model.Name</div>
+        <div class="clear"></div>
+    </div>
+
+    <div class="top-10 width-700 margin-b-30px">
+        <div class="left fBold">@CommonResources.Description:</div><br />
+        <div class="fArial f12 width-700">@Html.Raw(Model.Description)</div>
+        <div class="clear"></div>
+    </div>
+
+    <div class="clear"></div>
+
+    <div class="top-10 width-700 margin-b-30px">
+        <div class="left fBold">@CommonResources.TechnologyDescription:</div><br />
+        <div class="fArial f12 width-700">@Html.Raw(Model.TechnologyDescription)</div>
+        <div class="clear"></div>
+    </div>
+
+    <div class="clear"></div>
+
+    <div id="top-content">
+        <div class="left left-content">
+            <div>
+                <div class="left fBold f14">@CommonResources.Features:&nbsp;</div>
+                <div class="clear"></div>
+            </div>
+            <div class="clear"></div>
+        </div>
+        <div class="clear">&nbsp;</div>
+    </div>
+
+    <div id="tableContent">
+
+        <div class="clear"></div>
+
+        @{string cssClass = "pos";
+            bool isRowColor = false;
+        }
+
+        <table class="fArial f12 margin-b-30px table-features" id="tableInner">
+            <thead>
+                <tr>
+                    <th class="Cell_155">@CommonResources.Name</th>
+                    <th class="Cell_155">@CommonResources.Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.Features)
+            {
+                cssClass = (isRowColor = !isRowColor) ? "pos" : "rowColor";
+                    <tr class="@cssClass">
+                        <td class="Cell_155">
+                            <a href="@Url.Action("ViewsFeatures", "Articles", new { id = item.Id, idItem =  Model.Id })">@item.Name</a>
+                        </td>
+                        <td class="Cell_155">
+                            @item.Value
+                        </td>
+                    </tr>
+                    <tr></tr>}
+            </tbody>
+        </table>
+
+        <br />
+
+        <div class="clear"></div>
+
+        <div class="images-view">
+            <div class="images-view-section">
+                @foreach (var item in Model.Photos)
+                {
+                    <div class="image-tile zoom_img">
+                        <img class="item-img" src="@Url.Content(item.FileName )" />
+                    </div>
+                }
+
+            </div>
+        </div>
+    </div>
+</div>
+

@@ -1,0 +1,25 @@
+﻿@using Model.Properties
+
+@helper ErrorPage(WebViewPage viewPage) {
+	var statusCode = viewPage.Response.StatusCode;
+	var exceptionMessage = ValidateResources.Error;
+
+	switch (statusCode) {
+		case 500:
+			exceptionMessage = ValidateResources.UnexpectedServerError;
+			break;
+		case 404:
+			exceptionMessage = ValidateResources.PageNotFound;
+			break;
+		case 401:
+			exceptionMessage = ValidateResources.AccessDenied;
+			break;
+	}
+
+	<div class="mtop10 center fArial">
+		<div class="fArial fBold f24">@exceptionMessage</div>
+		<div class="mtop5 f14">@ValidateResources.AdministratorNotifiedSiteError</div>
+		<br />
+		<div class="f12">@CommonResources.ContactSupport: <a class="linkColor" href="mailto:info@audiophilosophie.com">info@audiophilosophie.com</a></div>
+	</div>
+}

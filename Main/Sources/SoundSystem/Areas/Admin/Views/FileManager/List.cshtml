@@ -1,0 +1,18 @@
+﻿@using Model
+@using Model.Properties
+
+@model Model.Filters.FileManagerFilter
+
+@{
+	ViewBag.Title = CommonResources.FileManager;
+	Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+
+@if(Model.PartialTypeTypeEnum == ModelEnums.PartialTypeEnum.Directory)
+{
+	@Html.Partial("Partials/Directories", Model)
+}
+else if(Model.PartialTypeTypeEnum == ModelEnums.PartialTypeEnum.Files)
+{
+	@Html.Partial("Partials/Files", Model)
+}

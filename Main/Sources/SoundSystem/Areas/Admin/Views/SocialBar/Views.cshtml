@@ -1,0 +1,68 @@
+﻿@using BizicoSoft.Solution.Web.Helpers.Html
+@using Model.Properties
+
+@model Model.SocialBars
+
+@{
+	ViewBag.Title = CommonResources.Views;
+	Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+
+<div class="command-conetnt">
+	<a href="@Url.Action("Add", "Files")" class="btn">@CommonResources.Add</a>
+	<a id="deleted-button" href="@Url.Action("Delete", "Files", new { id = Model.Id })" class="btn">@CommonResources.Deleted</a>
+	<a href="@Url.Action("List", "Files")" class="btn">@CommonResources.List</a>
+	<a href="javascript:window.print();" class="btn">@CommonResources.Print</a>
+</div>
+
+<div class="title">@CommonResources.File</div>
+
+<div class="clear"></div>
+
+@Html.Breadcrumb()
+
+@*<div id="top-content">
+	<div class="left left-content">
+		<div>
+			<div class="left fBold f14">@Common.Id:&nbsp;</div>
+			<div class="left f14">@Model.Id</div>
+			<div class="clear"></div>
+		</div>
+		<div class="clear"></div>
+	</div>
+
+	<div class="left right-content">
+		<div>
+			<div class="left fBold f14">@Common.CreateDate:&nbsp;</div>
+			<div class="left f14">@Model.CreateDate</div>
+			<div class="clear"></div>
+		</div>
+	</div>
+	<div class="clear">&nbsp;</div>
+</div>
+
+<div id="data-content">
+	<div class="top-10">
+		<div class="left fBold">@Common.FileName:</div><br />
+		<div class="fArial f12"><img src="@Url.Content(ControllerHelper.GetHomeSliderFilePath(Model.FileName))" alt="@Model.FileName" /></div>
+		<div class="clear"></div>
+	</div>
+
+	<div class="top-10">
+		<div class="left fBold">@Common.FileName:</div><br />
+		<div class="fArial f12">@Model.FileName</div>
+		<div class="clear"></div>
+	</div>
+
+	<div class="top-10">
+		<div class="left fBold">@Common.FileType:</div><br />
+		<div class="fArial f12">@Model.Type</div>
+		<div class="clear"></div>
+	</div>
+
+	<div class="top-10 width-700">
+		<div class="left fBold">@Common.Description:</div><br />
+		<div class="fArial f12 width-700">@Html.Raw(Model.Description)</div>
+		<div class="clear"></div>
+	</div>
+</div>*@

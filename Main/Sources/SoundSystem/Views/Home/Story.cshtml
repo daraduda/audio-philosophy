@@ -1,0 +1,5 @@
+﻿@model Model.HtmlContents
+
+<div class="story-container">
+	@Html.Raw(Model.Translations.SingleOrDefault().Html)
+</div>

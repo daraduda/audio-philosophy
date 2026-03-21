@@ -1,0 +1,103 @@
+@using BizicoSoft.Solution.Web.Helpers.Html
+@using Model.Properties
+
+@model Model.HtmlContents
+
+@{
+    ViewBag.Title = CommonResources.Add;
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+
+<div class="command-conetnt">
+    <a id="html-contents-submit" class="btn">@CommonResources.Save</a>
+    <a onclick="javascript:cancel();" class="btn">@CommonResources.Cancel</a>
+</div>
+
+<div class="title">@CommonResources.HtmlContents</div>
+
+<div class="clear"></div>
+
+@Html.Breadcrumb()
+
+<div id="top-content">
+    <div class="left left-content">
+        <div>
+            <div class="left fBold f14">@CommonResources.Id:&nbsp;</div>
+            <div class="left f14">@CommonResources.Empty</div>
+            <div class="clear"></div>
+        </div>
+        <div class="clear"></div>
+    </div>
+
+    <div class="left left-content">
+        <div>
+            <div class="left fBold f14">@CommonResources.CreateDate:&nbsp;</div>
+            <div class="left f14">@DateTime.Now</div>
+            <div class="clear"></div>
+        </div>
+    </div>
+    <div class="clear"></div>
+</div>
+
+<div id="data-content">
+    @using (Html.BeginForm("Add", "Html", FormMethod.Post, new { id = "HtmlContentsForm" })) {
+        <div class="top-10">
+            <div class="left fBold">@CommonResources.SelectLanguage:&nbsp;&nbsp;</div>
+            @Html.Language()
+            <div class="clear"></div>
+        </div>
+
+        <div class="top-10">
+            <div class="left fBold">@CommonResources.UrlCode: </div><br />
+            <div class="fArial f12">@Html.TextBox("UrlCodeTextBox")</div>
+
+            <div class="clear"></div>
+        </div>
+
+        <div class="top-10">
+            <div class="left fBold">@CommonResources.Name: </div><br />
+            <div class="fArial f12">@Html.TextBox("NameTextBox")</div>
+
+            <div class="clear"></div>
+        </div>
+
+        @*<div class="top-10">
+        <div class="left fBold">@CommonRes.Section: </div><br />
+        <div class="fArial f12">@Html.DropDownList("SectionDropDownList", (SelectList) ViewBag.Section)</div>
+
+        <div class="clear"></div>
+    </div>*@
+
+        <div class="top-10">
+            <div class="left fBold">@CommonResources.Title: </div><br />
+            <div class="fArial f12">
+                @Html.TextArea("TitleTextArea", null, new { id = "TitleTextAreaId", maxlength = "150" })
+                <div class="errormsg f12 errorTextArea"></div>
+            </div>
+
+            <div class="clear"></div>
+        </div>
+
+        <div class="top-10">
+            <div class="left fBold">@CommonResources.Html:</div><br />
+            <div class="fArial f12">
+                @Html.TextArea("HtmlTextArea", null, new { id = "HtmlTextAreaId", name = "HtmlTextArea" })
+                <div class="errormsg f12 errorTextArea"></div>
+            </div>
+
+            <div class="clear"></div>
+        </div>
+    }
+</div>
+
+<div class="clear"></div>
+
+@section ScriptSection
+{
+    <script src="/Areas/Admin/Content/scripts/jquery/jquery.validate.min.js"></script>
+    <script src="/Areas/Admin/Content/scripts/jquery/additional-methods.min.js"></script>
+    <script src="/Areas/Admin/Content/scripts/jquery/jquery.selectBox.min.js"></script>
+    <script src="/Areas/Admin/Content/scripts/common/validation.js"></script>
+    <script src="/Areas/Admin/Content/scripts/common/tiny_mce/tiny_mce.js"></script>
+    <script src="/Areas/Admin/Content/scripts/jquery/jquery.ui.datepicker-ru.min.js"></script>
+}

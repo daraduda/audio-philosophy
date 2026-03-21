@@ -1,0 +1,107 @@
+﻿@using BizicoSoft.Solution.Web.Helpers.Html
+@using Model.Properties
+
+@model Model.Photos
+
+@{
+    ViewBag.Title = CommonResources.Image;
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+    string srcValidateLocalization = "~/areas/admin/content/scripts/common/messages_" + ViewBag.CurrentCulture + ".js";
+}
+
+<div class="command-conetnt">
+    <a id="articles-submit" class="btn">@CommonResources.Save</a>
+    <a onclick="javascript:cancel();" class="btn">@CommonResources.Cancel</a>
+</div>
+
+<div class="title">@CommonResources.Edit @CommonResources.Image.ToLower()</div>
+
+<div class="clear"></div>
+
+@Html.Breadcrumb()
+
+<div id="top-content">
+    <div class="left left-content">
+        <div>
+            <div class="left fBold f14">@CommonResources.Id:&nbsp;</div>
+            <div class="left f14">@Model.Id</div>
+            <div class="clear"></div>
+        </div>
+        <div class="clear"></div>
+    </div>
+
+    <div class="left left-content">
+        <div>
+            <div class="left fBold f14">@CommonResources.CreateDate:&nbsp;</div>
+            <div class="left f14">@Model.CreateDate</div>
+            <div class="clear"></div>
+        </div>
+    </div>
+    <div class="clear"></div>
+</div>
+
+<div id="data-content">
+    @using (Html.BeginForm("EditPhotos", "Articles", FormMethod.Post, new { enctype = "multipart/form-data", id = "ArticlesForm" }))
+    {
+        @Html.HiddenFor(model => Model.Id)
+
+        <input type="hidden" value="@ViewBag.IdItem" name="IdItem" />
+
+        <div class="top-10">
+            <div class="left fBold line-h-14px">@CommonResources.Status: </div>
+
+            @if (!Model.IsMain)
+            {
+                <div class="line-h-20px">
+                    @Html.CheckBoxFor(model => Model.IsMain, new { @class = "margin-l-10px" })
+                </div>
+            }
+            else
+            {
+                @Html.CheckBoxFor(model => Model.IsMain, new { @class = "display-n" })
+                <div class="line-h-14px margin-l-10px left">
+                    @CommonResources.Presentation
+                </div>
+            }
+            
+            <div class="clear"></div>
+        </div>
+
+        <div class="margin-t-b-10px">
+            <div class="left fBold">@CommonResources.Name: </div><br />
+            <div class="fArial f12">
+                @Html.TextBox("TitleTextBox", Model.Description)
+                <div class="errormsg"></div>
+            </div>
+
+            <div class="clear"></div>
+        </div>
+
+        <div class="image-edit zoom_img">
+            <div class="image-wrapper-1">
+                <img class="item-img max-width-300px max-height-300px" src="@Url.Content(Model.FileName)" />
+            </div>
+            <div id="uploader" class="image-upload-wrapper">
+                @Html.TextBox("FileNameUploadTextBox", Model.FileName, new { type = "file", accept = ".jpg,.jpeg,.png", id = "fileInput-1", @class = "image-upload-1" })
+                <button type="button" class="image-upload-btn-1" data-pos="1">@CommonResources.Upload</button>
+            </div>
+        </div>
+    }
+</div>
+<div class="clear"></div>
+
+@section ScriptSection
+{
+    <script src="/Areas/Admin/Content/scripts/jquery/jquery.validate.min.js"></script>
+    <script src="/Areas/Admin/Content/scripts/jquery/additional-methods.min.js"></script>
+    <script src="/Areas/Admin/Content/scripts/jquery/jquery.selectBox.min.js"></script>
+    <script src="/Areas/Admin/Content/scripts/common/validation.js"></script>
+    <script src="/Areas/Admin/Content/scripts/common/tiny_mce/tiny_mce.js"></script>
+    <script src="/Areas/Admin/Content/scripts/jquery/jquery.ui.datepicker-ru.min.js"></script>
+
+    @if (ViewBag.CurrentCulture != "en")
+    {
+        <script src="@srcValidateLocalization"></script>
+    }
+}
+

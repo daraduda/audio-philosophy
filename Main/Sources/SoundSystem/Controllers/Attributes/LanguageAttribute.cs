@@ -1,0 +1,31 @@
+using System.Globalization;
+using System.Threading;
+using Microsoft.AspNetCore.Mvc.Filters;
+using SoundSystem.Areas.Admin.Common;
+
+namespace SoundSystem.Controllers.Attributes
+{
+    public class LanguageAttribute : ActionFilterAttribute
+    {
+        public static CultureInfo? CultureInfo { get; set; }
+
+        public override void OnActionExecuting(ActionExecutingContext filterContext)
+        {
+            var session = filterContext.HttpContext.Session;
+            var cultureInfoName = session.GetString(Constants.CultureInfo);
+
+            if (string.IsNullOrEmpty(cultureInfoName))
+            {
+                cultureInfoName = "ru";
+                session.SetString(Constants.CultureInfo, cultureInfoName);
+            }
+
+            var cultureInfo = new CultureInfo(cultureInfoName);
+            Thread.CurrentThread.CurrentUICulture = cultureInfo;
+            Thread.CurrentThread.CurrentCulture = CultureInfo.CreateSpecificCulture(cultureInfo.Name);
+            CultureInfo = cultureInfo;
+
+            base.OnActionExecuting(filterContext);
+        }
+    }
+}

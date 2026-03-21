@@ -1,0 +1,88 @@
+﻿@using BizicoSoft.Solution.Web.Helpers.Html
+@using Model
+@using Model.Properties
+
+@model Users
+
+@{
+	ViewBag.Title = CommonResources.Edit;
+	Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+
+<div class="command-conetnt">
+	<a id="users-submit" class="btn">@CommonResources.Save</a>
+	<a onclick="javascript:cancel();" class="btn">@CommonResources.Cancel</a>
+</div>
+
+<div class="title">@CommonResources.User</div>
+
+<div class="clear"></div>
+
+@Html.Breadcrumb()
+
+<div id="top-content">
+	<div class="left left-content">
+		<div>
+			<div class="left fBold f14">@CommonResources.Id:&nbsp;</div>
+			<div class="left f14">@Model.Id</div>
+			<div class="clear"></div>
+		</div>
+		<div class="clear"></div>
+	</div>
+
+	<div class="left left-content">
+		<div>
+			<div class="left fBold f14">@CommonResources.CreateDate:&nbsp;</div>
+			<div class="left f14">@Model.CreateDate</div>
+			<div class="clear"></div>
+		</div>
+	</div>
+	<div class="clear"></div>
+</div>
+
+<div id="data-content">
+	@using (Html.BeginForm("Edit", "Users", FormMethod.Post, new { id = "UsersForm" })) {
+		@Html.HiddenFor(model => Model.Id)
+
+		<div class="top-10">
+			<div class="left fBold">@CommonResources.OldPassword: </div><br />
+			<div class="fArial f12">
+				@Html.TextBox("OldPasswordTextBox")
+				<div class="errormsg f12 errorTextArea"></div>
+			</div>
+
+			<div class="clear"></div>
+		</div>
+
+		<div class="top-10">
+			<div class="left fBold">@CommonResources.NewPassword: </div><br />
+			<div class="fArial f12">
+				@Html.TextBox("NewPasswordTextBox")
+				<div class="errormsg f12 errorTextArea"></div>
+			</div>
+
+			<div class="clear"></div>
+		</div>
+
+		<div class="top-10">
+			<div class="left fBold">@CommonResources.ConfirmPassword:</div><br />
+			<div class="fArial f12">
+				@Html.TextBox("ConfirmPasswordTextBox")
+				<div class="errormsg f12 errorTextArea"></div>
+			</div>
+
+			<div class="clear"></div>
+		</div>
+	}
+</div>
+<div class="clear"></div>
+
+@section ScriptSection
+{
+	<script src="/Areas/Admin/Content/scripts/jquery/jquery.validate.min.js"></script>
+    <script src="/Areas/Admin/Content/scripts/jquery/additional-methods.min.js"></script>
+    <script src="/Areas/Admin/Content/scripts/jquery/jquery.selectBox.min.js"></script>
+    <script src="/Areas/Admin/Content/scripts/common/validation.js"></script>
+    <script src="/Areas/Admin/Content/scripts/common/tiny_mce/tiny_mce.js"></script>
+    <script src="/Areas/Admin/Content/scripts/jquery/jquery.ui.datepicker-ru.min.js"></script>
+}

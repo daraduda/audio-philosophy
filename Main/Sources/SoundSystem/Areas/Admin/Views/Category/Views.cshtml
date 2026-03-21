@@ -1,0 +1,111 @@
+﻿@using BizicoSoft.Solution.Web.Helpers.Html
+
+@using Model
+@using BizicoSoft.Core.Paging
+@using BizicoSoft.Solution.Web.Helpers.Html
+@using Model.Properties
+
+@model PagedList<Items>
+
+@{
+    ViewBag.Title = "Views";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+
+<div class="command-conetnt">
+    <a href="@Url.Action("Add", "Category")" class="btn">@CommonResources.Add</a>
+    @*<a href="@Url.Action("Edit", "Category", new { id = Model.id })" class="btn">@CommonResources.Edit</a>
+    <a id="deleted-button" href="@Url.Action("Delete", "Category", new { id = Model.Id })" class="btn">@CommonResources.Deleted</a>*@
+    @*<a href="@Url.Action("List", "Category")" class="btn">@CommonResources.List</a>
+    <a href="javascript:window.print();" class="btn">@CommonResources.Print</a>*@
+</div>
+
+<div class="title">@ViewBag.Name</div>
+
+<div class="clear"></div>
+
+@Html.Breadcrumb()
+
+@*<div id="top-content">
+    <div class="left left-content">
+        <div>
+            <div class="left fBold f14">@CommonResources.Id:&nbsp;</div>
+            <div class="left f14">@Model.Id</div>
+            <div class="clear"></div>
+        </div>
+        <div class="clear"></div>
+    </div>
+
+    <div class="left right-content">
+        <div>
+            <div class="left fBold f14">@CommonResources.CreateDate:&nbsp;</div>
+            <div class="left f14">@Model.CreateDate</div>
+            <div class="clear"></div>
+        </div>
+    </div>
+    <div class="clear">&nbsp;</div>
+</div>
+
+<div id="data-content">
+   
+    @foreach (var translation in Model.Translations)
+    {
+        <div class="top-10">
+            <div class="left fBold">@CommonResources.Name:</div><br/>
+            <div class="fArial f12">@translation.Name</div>
+            <div class="clear"></div>
+        </div>
+
+        <div class="top-10 width-700">
+            <div class="left fBold">@CommonResources.Html:</div><br/>
+            <div class="fArial f12 width-700">@Html.Raw(translation.Html)</div>
+            <div class="clear"></div>
+        </div>
+    }
+</div>*@
+
+
+
+
+
+
+
+
+
+
+<div id="tableContent">
+    @Html.Partial("Partials/PagerArticles", Model)
+
+    <div class="clear"></div>
+
+    <table class="fArial f12" id="tableInner">
+        <thead>
+            <tr>
+                <th class="Cell_155">@CommonResources.Name</th>
+                <th class="Cell_50">@CommonResources.CreateDate</th>
+            </tr>
+        </thead>
+        <tbody>
+            @{string cssClass = "pos";
+                bool isRowColor = false;
+            }
+
+            @foreach (var item in Model)
+            {
+                cssClass = (isRowColor = !isRowColor) ? "pos" : "rowColor";
+                <tr class="@cssClass">
+                    <td class="Cell_155">
+                        <a href="@Url.Action("Views", "Items", new { id = item.Id })">@item.Name</a>
+                    </td>
+                    <td class="Cell_50">@item.CreateDate.ToShortDateString()</td>
+                </tr>
+                <tr></tr>}
+        </tbody>
+    </table>
+
+    <br />
+    @Html.Partial("Partials/PagerArticles", Model)
+
+    <div class="clear"></div>
+</div>
+

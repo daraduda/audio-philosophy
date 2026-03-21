@@ -1,0 +1,35 @@
+﻿@Html.Raw(File.ReadAllText(_env.ContentRootPath + "/Content/widgets/image_slider/views.html"))
+
+<div id="pagewrap">
+	<header>
+		<h1 style="text-align: center;">@Html.Raw(ViewBag.HtmlLosung)</h1>
+	</header>
+
+	<hr />
+	<div>
+		<section id="content">
+			<h2>Edelste Technik</h2>
+			<a href="@Url.Action("HtmlPage", "Home", new { codeName = "finest_technique_html_code" })"><img src="@Url.Content("~/Content/images/home1.png")" width="250" height="150" /></a>
+			<p></p>
+			<p>Nur edelste von Hand selektierte Bauteile renommierter Hersteller bekommen ihre Verwendung in unseren Geräten.</p>
+			<a href="@Url.Action("HtmlPage", "Home", new { codeName = "finest_technique_html_code" })" style="color: black; font-weight: bold; font-size: 14px; text-decoration: underline;">Weiterlesen</a><strong style="font-size: 14px; font-weight: bold;">&raquo;</strong>
+		</section>
+
+		<section id="middle">
+			<h2>Außergewöhnlich und doch natürlich</h2>
+			<a href="@Url.Action("HtmlPage", "Home", new { codeName = "exceptional_and_natural_html_code" })"><img src="@Url.Content("~/Content/images/home2.jpg")" width="250" height="150" /></a>
+			<p></p>
+			<p>Durch die Komposition aus hochwertigen unterschiedlichen Materialen verleihen wir unseren Lautsprechern eine Integrationsfähigkeit in Ihr bestehendes Mobiliar.</p>
+			<a href="@Url.Action("HtmlPage", "Home", new { codeName = "exceptional_and_natural_html_code" })" style="color: black; font-weight: bold; font-size: 14px; text-decoration: underline; ">Weiterlesen</a><strong style="font-size: 14px; font-weight: bold;">&raquo;</strong>
+		</section>
+
+		<section id="sidebar">
+			<h2>Alles unter Kontrolle</h2>
+			<a href="@Url.Action("HtmlPage", "Home", new { codeName = "everything_under_control_html_code" })"><img src=" @Url.Content("~/Content/images/home3.png") " width=" 250" height="150" /></a>
+			<p></p>
+			<p>Jedes fertige Gerät kommt bei uns auf den Prüfstand!</p>
+			<a href="@Url.Action("HtmlPage", "Home", new { codeName = "everything_under_control_html_code" })" style="color: black; font-weight: bold; font-size: 14px; text-decoration: underline;">Weiterlesen</a><strong style="font-size: 14px; font-weight: bold;">&raquo;</strong>
+		</section>
+	</div>
+</div>
+

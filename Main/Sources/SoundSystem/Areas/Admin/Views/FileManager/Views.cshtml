@@ -1,0 +1,81 @@
+﻿@using Admin.Controllers.Helper
+@using BizicoSoft.Solution.Web.Helpers.Html
+@using Model
+@using Model.Properties
+
+@model FileInfo
+
+@{
+	ViewBag.Title = CommonResources.Views;
+	Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+
+<div class="command-conetnt">
+	<a href="@Url.Action("AddFiles", "FileManager", new { directory = Model.Directory.Name })" class="btn">@CommonResources.Add</a>
+	<a id="deleted-button" href="@Url.Action("Delete", "FileManager", new { name = Model.FullName, partialTypeEnum = ModelEnums.PartialTypeEnum.Files })" class="btn">@CommonResources.Deleted</a>
+	<a href="@Url.Action("List", "FileManager", new { partialTypeEnum = ModelEnums.PartialTypeEnum.Files, path = Model.DirectoryName })" class="btn">@CommonResources.List</a>
+	<a href="javascript:window.print();" class="btn">@CommonResources.Print</a>
+</div>
+
+<div class="title">@CommonResources.File</div>
+
+<div class="clear"></div>
+
+@Html.Breadcrumb()
+
+<div id="top-content">
+	<div class="left left-content">
+		<div>
+			<div class="left fBold f14">@CommonResources.Name:&nbsp;</div>
+			<div class="left f14">@Model.Name</div>
+			<div class="clear"></div>
+		</div>
+		<div class="clear"></div>
+	</div>
+
+	<div class="left right-content">
+		<div>
+			<div class="left fBold f14">@CommonResources.CreateDate:&nbsp;</div>
+			<div class="left f14">@Model.CreationTime</div>
+			<div class="clear"></div>
+		</div>
+	</div>
+	<div class="clear">&nbsp;</div>
+</div>
+
+<div id="data-content">
+	<div class="top-10">
+		<div class="fArial f12"><img src="@Url.Content(FileManagerHelper.GetImagePath(Model.Directory.Name, Model.Name))" alt="@Model.Name" /></div>
+		<div class="clear"></div>
+	</div>
+
+	<div class="top-10 width-700">
+		<div class="left fBold">@CommonResources.UrlLink:</div><br />
+		<div class="fArial f12 width-700">@FileManagerHelper.GetImageUrlLink(Model.Directory.Name, Model.Name)</div>
+		<div class="clear"></div>
+	</div>
+
+	<div class="top-10 width-700">
+		<div class="left fBold">@CommonResources.DirectoryName:</div><br />
+		<div class="fArial f12 width-700">@Model.Directory.Name</div>
+		<div class="clear"></div>
+	</div>
+
+	<div class="top-10">
+		<div class="left fBold">@CommonResources.FileName:</div><br />
+		<div class="fArial f12">@Model.Name</div>
+		<div class="clear"></div>
+	</div>
+
+	<div class="top-10">
+		<div class="left fBold">@CommonResources.FileType:</div><br />
+		<div class="fArial f12">@Model.Extension</div>
+		<div class="clear"></div>
+	</div>
+
+	<div class="top-10 width-700">
+		<div class="left fBold">@CommonResources.Size (byte):</div><br />
+		<div class="fArial f12 width-700">@Model.Length</div>
+		<div class="clear"></div>
+	</div>
+</div>

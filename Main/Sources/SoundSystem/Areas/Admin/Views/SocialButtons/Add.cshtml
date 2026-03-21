@@ -1,0 +1,96 @@
+﻿@using BizicoSoft.Solution.Web.Helpers.Html
+@using Model.Properties
+
+@model Model.SocialButtons
+
+@{
+	ViewBag.Title = CommonResources.Add;
+	Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+
+<div class="command-conetnt">
+	<a id="social-buttons-submit" class="btn">@CommonResources.Save</a>
+	<a onclick="javascript:cancel();" class="btn">@CommonResources.Cancel</a>
+</div>
+
+<div class="title">@CommonResources.SocialButtons</div>
+
+<div class="clear"></div>
+
+@Html.Breadcrumb()
+
+<div id="top-content">
+	<div class="left left-content">
+		<div>
+			<div class="left fBold f14">@CommonResources.Id:&nbsp;</div>
+			<div class="left f14">@CommonResources.Empty</div>
+			<div class="clear"></div>
+		</div>
+		<div class="clear"></div>
+	</div>
+
+	<div class="left left-content">
+		<div>
+			<div class="left fBold f14">@CommonResources.CreateDate:&nbsp;</div>
+			<div class="left f14">@DateTime.Now</div>
+			<div class="clear"></div>
+		</div>
+	</div>
+	<div class="clear"></div>
+</div>
+
+<div id="data-content">
+	@using (Html.BeginForm("Add", "SocialButtons", FormMethod.Post, new { id = "SocialButtonsForm" })) {
+		<div class="top-10">
+			<div class="left fBold">@CommonResources.Name: </div><br />
+			<div class="fArial f12">
+				@Html.TextBox("SocialNameTextBox")
+				<div class="errormsg f12 errorTextArea">
+				</div>
+			</div>
+
+			<div class="clear"></div>
+		</div>
+
+		<div class="top-10">
+			<div class="left fBold">@CommonResources.Order: </div><br />
+			<div class="fArial f12">
+				@Html.TextBox("SocialOrderTextBox")
+				<div class="errormsg f12 errorTextArea">
+				</div>
+			</div>
+
+			<div class="clear"></div>
+		</div>
+
+		<div class="top-10">
+			<div class="left fBold">@CommonResources.Status: </div><br />
+			<div class="fArial f12">
+				@Html.DropDownList("SocialStatusDropDownList", (SelectList) ViewBag.Status, new { style = "width: 144px;" })
+			</div>
+
+			<div class="clear"></div>
+		</div>
+
+		<div class="top-10">
+			<div class="left fBold">@CommonResources.Html:</div><br />
+			<div class="fArial f12">
+				@Html.TextArea("SocialInnerHtmlTextArea")
+				<div class="errormsg f12 errorTextArea">
+				</div>
+			</div>
+
+			<div class="clear"></div>
+		</div>
+	}
+</div>
+
+@section ScriptSection
+{
+	<script src="/Areas/Admin/Content/scripts/jquery/jquery.validate.min.js"></script>
+    <script src="/Areas/Admin/Content/scripts/jquery/additional-methods.min.js"></script>
+    <script src="/Areas/Admin/Content/scripts/jquery/jquery.selectBox.min.js"></script>
+    <script src="/Areas/Admin/Content/scripts/common/validation.js"></script>
+    <script src="/Areas/Admin/Content/scripts/common/tiny_mce/tiny_mce.js"></script>
+    <script src="/Areas/Admin/Content/scripts/jquery/jquery.ui.datepicker-ru.min.js"></script>
+}

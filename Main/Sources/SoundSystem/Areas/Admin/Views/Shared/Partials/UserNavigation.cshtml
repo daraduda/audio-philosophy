@@ -1,0 +1,10 @@
+﻿@using Model.Properties
+@using SoundSystem.Areas.Admin.Controllers.Attributes
+
+<nav>
+	<ul class="t-menu">
+		<li class="t-menu-item"><a href="@Url.Action("Views", "Users")" class="t-menu-item-link">@if(Authenticate.Users != null) { <span> @Authenticate.Users.Login</span> } </a></li>
+		<li class="t-menu-item-separator">|</li>
+		<li class="t-menu-item"><a href="@Url.Action("LogOff", "Users")" class="t-menu-item-link">@CommonResources.Exit</a></li>
+	</ul>
+</nav>

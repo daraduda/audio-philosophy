@@ -1,0 +1,105 @@
+@using BizicoSoft.Solution.Web.Helpers.Html
+@using Model.Properties
+
+@model Model.Category
+
+@{
+    ViewBag.Title = CommonResources.Add;
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+    string srcValidateLocalization = "~/areas/admin/content/scripts/common/messages_" + ViewBag.CurrentCulture + ".js";
+}
+
+<div class="command-conetnt">
+    <a id="category-submit" class="btn">@CommonResources.Save</a>
+    <a onclick="javascript:cancel();" class="btn">@CommonResources.Cancel</a>
+</div>
+
+<div class="title">@CommonResources.Category</div>
+
+<div class="clear"></div>
+
+@Html.Breadcrumb()
+
+<div id="top-content">
+    <div class="left left-content">
+        <div>
+            <div class="left fBold f14">@CommonResources.Id:&nbsp;</div>
+            <div class="left f14">@CommonResources.Empty</div>
+            <div class="clear"></div>
+        </div>
+        <div class="clear"></div>
+    </div>
+
+    <div class="left left-content">
+        <div>
+            <div class="left fBold f14">@CommonResources.CreateDate:&nbsp;</div>
+            <div class="left f14">@DateTime.Now</div>
+            <div class="clear"></div>
+        </div>
+    </div>
+    <div class="clear"></div>
+</div>
+
+<div id="data-content">
+    @using (Html.BeginForm("Add", "Category", FormMethod.Post, new { enctype = "multipart/form-data", id = "CategoryForm" })) {
+        <div class="top-10">
+            <div class="left fBold">@CommonResources.SelectLanguage:&nbsp;&nbsp;</div>
+            @Html.Language()
+            <div class="clear"></div>
+        </div>
+
+        <div class="top-10">
+            <div class="left fBold">@CommonResources.Name: </div><br />
+            <div class="fArial f12">
+                @Html.TextBox("TitleTextBox")
+                <div class="errormsg"></div>
+            </div>
+
+            <div class="clear"></div>
+        </div>
+
+        <div class="top-10">
+            <div class="left fBold">@CommonResources.Html:</div><br />
+            <div class="fArial f12">
+                @Html.TextArea("HtmlTextArea", null, new { id = "HtmlTextAreaId", name = "HtmlTextArea" })
+                <div class="errormsg f12 errorTextArea"></div>
+            </div>
+
+            <div class="clear"></div>
+        </div>
+
+        <div id="tableContent">
+            <div class="images-view-edit">
+                <div class="images-view-section">
+                    <div class="image-tile zoom_img">
+                        <div class="image-add zoom_img">
+                            <div class="image-wrapper">
+                            </div>
+                            <div id="uploader" class="image-upload-wrapper">
+                                @Html.TextBox("FileNameTextBox", null, new { type = "file", accept = ".jpg,.jpeg,.png", id = "fileInput", @class = "image-upload" })
+                                <button type="button" class="image-upload-btn">@CommonResources.Upload</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<div class="clear"></div>
+
+@section ScriptSection
+{
+    <script src="/Areas/Admin/Content/scripts/jquery/jquery.validate.min.js"></script>
+    <script src="/Areas/Admin/Content/scripts/jquery/additional-methods.min.js"></script>
+    <script src="/Areas/Admin/Content/scripts/jquery/jquery.selectBox.min.js"></script>
+    <script src="/Areas/Admin/Content/scripts/common/validation.js"></script>
+    <script src="/Areas/Admin/Content/scripts/common/tiny_mce/tiny_mce.js"></script>
+    <script src="/Areas/Admin/Content/scripts/jquery/jquery.ui.datepicker-ru.min.js"></script>
+
+    @if (ViewBag.CurrentCulture != "en")
+    {
+        <script src="@srcValidateLocalization"></script>
+    }
+}
