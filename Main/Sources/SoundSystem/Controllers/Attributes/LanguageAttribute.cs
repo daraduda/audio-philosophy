@@ -1,43 +1,31 @@
 using System.Globalization;
 using System.Threading;
-using System.Web;
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Mvc.Filters;
 using SoundSystem.Areas.Admin.Common;
 
 namespace SoundSystem.Controllers.Attributes
 {
-	public class LanguageAttribute : ActionFilterAttribute
-	{
-		public static CultureInfo CultureInfo { get; set; }
+    public class LanguageAttribute : ActionFilterAttribute
+    {
+        public static CultureInfo? CultureInfo { get; set; }
 
-		public override void OnActionExecuting(ActionExecutingContext filterContext)
-		{
-			if (HttpContext.Current.Session != null)
-			{
-				var cultureInfo = (CultureInfo) HttpContext.Current.Session[Constants.CultureInfo];
+        public override void OnActionExecuting(ActionExecutingContext filterContext)
+        {
+            var session = filterContext.HttpContext.Session;
+            var cultureInfoName = session.GetString(Constants.CultureInfo);
 
-				if (cultureInfo == null)
-				{
-					string langName = "ru";
+            if (string.IsNullOrEmpty(cultureInfoName))
+            {
+                cultureInfoName = "ru";
+                session.SetString(Constants.CultureInfo, cultureInfoName);
+            }
 
-					////Пытаемся получить значения с HTTP заголовка
-					//if(HttpContext.Current.Request.UserLanguages != null && HttpContext.Current.Request.UserLanguages.Length != 0)
-					//{
-					//	//Получаем список 
-					//	langName = HttpContext.Current.Request.UserLanguages[0].Substring(0, 2);
-					//}
+            var cultureInfo = new CultureInfo(cultureInfoName);
+            Thread.CurrentThread.CurrentUICulture = cultureInfo;
+            Thread.CurrentThread.CurrentCulture = CultureInfo.CreateSpecificCulture(cultureInfo.Name);
+            CultureInfo = cultureInfo;
 
-					cultureInfo = new CultureInfo(langName);
-					HttpContext.Current.Session[Constants.CultureInfo] = cultureInfo;
-				}
-
-				Thread.CurrentThread.CurrentUICulture = cultureInfo;
-				Thread.CurrentThread.CurrentCulture = CultureInfo.CreateSpecificCulture(cultureInfo.Name);
-
-				CultureInfo = cultureInfo;
-			}
-
-			base.OnActionExecuting(filterContext);
-		}
-	}
+            base.OnActionExecuting(filterContext);
+        }
+    }
 }

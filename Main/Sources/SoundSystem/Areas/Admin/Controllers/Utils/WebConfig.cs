@@ -1,58 +1,25 @@
-﻿using System.Collections.Specialized;
-using System.Web.Configuration;
+﻿using SoundSystem.Infrastructure;
 
-namespace Admin.Controllers.Utils {
-	public class WebConfig {
-		#region private variable
-		private static readonly int _pageSize = 10;
-		private static readonly string _fileUploadPath = "";
-		private static readonly string _fileUploadPhisicalPath = "";
-		private static readonly string _hostName = "";
+namespace Admin.Controllers.Utils
+{
+    public static class WebConfig
+    {
+        public static int PageSize
+        {
+            get
+            {
+                int.TryParse(ServiceLocator.Configuration?["AppSettings:PageSize"], out int ps);
+                return ps > 0 ? ps : 10;
+            }
+        }
 
-		#endregion
+        public static string FileUploadPhisicalPath
+            => ServiceLocator.Configuration?["AppSettings:FileUploadPhisicalPath"] ?? string.Empty;
 
-		static WebConfig() {
-			NameValueCollection appSettings = WebConfigurationManager.AppSettings;
+        public static string FileUploadPath
+            => ServiceLocator.Configuration?["AppSettings:FileUploadPath"] ?? "~/Content/Uploads/";
 
-			foreach (string key in appSettings.AllKeys) {
-				string value = appSettings[key];
-
-				switch (key) {
-					case "PageSize":
-						int.TryParse(value, out _pageSize);
-						break;
-					case "FileUploadPhisicalPath":
-						_fileUploadPhisicalPath = value;
-						break;
-					case "FileUploadPath":
-						_fileUploadPath = value;
-						break;
-					case "HostName":
-						_hostName = value;
-						break;
-				}
-			}
-		}
-
-
-		#region public property
-
-		public static int PageSize {
-			get { return _pageSize; }
-		}
-
-		public static string FileUploadPhisicalPath {
-			get { return _fileUploadPhisicalPath; }
-		}
-
-		public static string FileUploadPath {
-			get { return _fileUploadPath; }
-		}
-
-		public static string HostName {
-			get { return _hostName; }
-		}
-
-		#endregion
-	}
+        public static string HostName
+            => ServiceLocator.Configuration?["AppSettings:HostName"] ?? string.Empty;
+    }
 }

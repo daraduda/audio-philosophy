@@ -1,5 +1,7 @@
-﻿using System.Web;
+using System;
+using Microsoft.Extensions.Caching.Memory;
 using SoundSystem.Areas.Admin.Common;
+using SoundSystem.Infrastructure;
 
 namespace SoundSystem.Areas.Admin.Helpers
 {
@@ -7,48 +9,39 @@ namespace SoundSystem.Areas.Admin.Helpers
 	{
 		public static void SetMessage(string message)
 		{
-			HttpContext.Current.Cache[MessageKey] = message;
+			ServiceLocator.MemoryCache?.Set(MessageKey, message, TimeSpan.FromMinutes(5));
 		}
 
 		public static string GetMessage()
 		{
-			string message = "";
-
-			if (HttpContext.Current.Cache[MessageKey] != null)
+			string message = string.Empty;
+			if (ServiceLocator.MemoryCache != null &&
+				ServiceLocator.MemoryCache.TryGetValue(MessageKey, out string? cached))
 			{
-				message = HttpContext.Current.Cache[MessageKey].ToString();
-				HttpContext.Current.Cache.Remove(MessageKey);
+				message = cached ?? string.Empty;
+				ServiceLocator.MemoryCache.Remove(MessageKey);
 			}
-
 			return message;
 		}
 
 		public static void SetIsError(bool isError)
 		{
-			HttpContext.Current.Cache[IsErrorKey] = isError;
+			ServiceLocator.MemoryCache?.Set(IsErrorKey, isError, TimeSpan.FromMinutes(5));
 		}
 
 		public static bool GetIsError()
 		{
 			bool isError = false;
-
-			if (HttpContext.Current.Cache[IsErrorKey] != null)
+			if (ServiceLocator.MemoryCache != null &&
+				ServiceLocator.MemoryCache.TryGetValue(IsErrorKey, out bool cached))
 			{
-				bool.TryParse(HttpContext.Current.Cache[IsErrorKey].ToString(), out isError);
-				HttpContext.Current.Cache.Remove(IsErrorKey);
+				isError = cached;
+				ServiceLocator.MemoryCache.Remove(IsErrorKey);
 			}
-
 			return isError;
 		}
 
-		private static string MessageKey
-		{
-			get { return Constants.MessageCacheKey; }
-		}
-
-		private static string IsErrorKey
-		{
-			get { return Constants.IsErrorKey; }
-		} 
+		private static string MessageKey => Constants.MessageCacheKey;
+		private static string IsErrorKey => Constants.IsErrorKey;
 	}
 }

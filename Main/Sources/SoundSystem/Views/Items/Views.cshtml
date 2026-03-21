@@ -1,5 +1,5 @@
 ﻿@Html.Hidden("ItemsIdHidden", (int) ViewBag.ItemsId, new { id = "ItemsIdHidden" })
 
-@Html.Raw(File.ReadAllText(Server.MapPath("~/Content/widgets/image_slider/views.html")))
+@Html.Raw(File.ReadAllText(_env.ContentRootPath + "/Content/widgets/image_slider/views.html"))
 
-@Html.Raw(File.ReadAllText(Server.MapPath("~/Content/widgets/items_views/views.html")))
+@Html.Raw(File.ReadAllText(_env.ContentRootPath + "/Content/widgets/items_views/views.html"))

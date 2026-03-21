@@ -1,4 +1,6 @@
-﻿using Persistent.Contenxt;
+﻿using Microsoft.EntityFrameworkCore;
+using MySql.EntityFrameworkCore.Extensions;
+using Persistent.Contenxt;
 using Persistent.Interfaces;
 
 namespace Persistent.Managers
@@ -18,7 +20,17 @@ namespace Persistent.Managers
 		private SocialBarsRepository _socialBarsRepository;
 		private SocialButtonsRepository _socialButtonsRepository;
 
-		protected readonly SoundSystemDbContext _soundSystemDbContext = new SoundSystemDbContext();
+		public static string ConnectionString { get; set; } = string.Empty;
+
+		private static SoundSystemDbContext CreateContext()
+		{
+			var options = new DbContextOptionsBuilder<SoundSystemDbContext>()
+				.UseMySQL(ConnectionString)
+				.Options;
+			return new SoundSystemDbContext(options);
+		}
+
+		protected readonly SoundSystemDbContext _soundSystemDbContext = CreateContext();
 
 		#endregion
 

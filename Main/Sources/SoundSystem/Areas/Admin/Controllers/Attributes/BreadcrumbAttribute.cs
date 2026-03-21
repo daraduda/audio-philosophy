@@ -1,72 +1,58 @@
-﻿using System;
-using System.Web.Mvc;
-
+using System;
+using System.Collections.Generic;
 using BizicoSoft.Core.Managers.Breadcrumb;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Filters;
 using Model.Properties;
 using SoundSystem.Areas.Admin.Controllers.Helper;
+using SoundSystem.Extensions;
 
 namespace SoundSystem.Areas.Admin.Controllers.Attributes
 {
-	public class BreadcrumbAttribute : ActionFilterAttribute
-	{
-		public string Title { get; set; }
-		public int Level { get; set; }
+    public class BreadcrumbAttribute : ActionFilterAttribute
+    {
+        public string Title { get; set; }
+        public int Level { get; set; }
 
-		private string breadcrumbItemTitle;
+        private string breadcrumbItemTitle = string.Empty;
 
-		public BreadcrumbAttribute(string title, int level)
-		{
-			Title = title;
-			Level = level;
-		}
+        public BreadcrumbAttribute(string title, int level)
+        {
+            Title = title;
+            Level = level;
+        }
 
-		public override void OnResultExecuting(ResultExecutingContext filterContext)
-		{
-			var controller = (Controller) filterContext.Controller;
+        public override void OnResultExecuting(ResultExecutingContext filterContext)
+        {
+            var controller = (Controller)filterContext.Controller;
+            string breadcrumbText = controller.GetBreadcrumbText();
 
-			string breadcrumbText = controller.GetBreadcrumbText();
+            if (!string.IsNullOrEmpty(Title))
+            {
+                if (Title.Contains("List")) Title = CommonResources.List;
+                if (Title.Contains("View")) Title = CommonResources.Views;
+                if (Title.Contains("Add")) Title = CommonResources.Add;
+                if (Title.Contains("Edit")) Title = CommonResources.Edit;
+                if (Title.Contains("FeaturesViews")) Title = $"{CommonResources.Views} {CommonResources.Features.ToLower()}";
+                if (Title.Contains("FeaturesEdit")) Title = $"{CommonResources.Edit} {CommonResources.Features.ToLower()}";
+                if (Title.Contains("Photos")) Title = $"{CommonResources.Edit} {CommonResources.Image.ToLower()}";
+                breadcrumbItemTitle = string.Format(Title, breadcrumbText);
+            }
 
-			if (!string.IsNullOrEmpty(Title))
-			{
-				if(Title.Contains("List"))
-					Title = CommonResources.List;
-				if (Title.Contains("View"))
-					Title = CommonResources.Views;
-				if (Title.Contains("Add"))
-					Title = CommonResources.Add;
-			    if (Title.Contains("Edit"))
-			        Title = CommonResources.Edit;
-			    if (Title.Contains("FeaturesViews"))
-			        Title = $"{CommonResources.Views} {CommonResources.Features.ToLower()}";
-                if (Title.Contains("FeaturesEdit"))
-			        Title = $"{CommonResources.Edit} {CommonResources.Features.ToLower()}";
-			    if (Title.Contains("Photos"))
-			        Title = $"{CommonResources.Edit} {CommonResources.Image.ToLower()}";
+            var session = filterContext.HttpContext.Session;
+            var crumbs = session.GetObject<List<Breadcrumb>>("breadcrumbs") ?? new List<Breadcrumb>();
+            var bcm = new BreadcrumbManager(crumbs);
 
-                breadcrumbItemTitle = String.Format(Title, breadcrumbText);
-			}
+            string rawUrl = filterContext.HttpContext.Request.Path.Value
+                + filterContext.HttpContext.Request.QueryString.Value;
 
-			Breadcrumb[] breadcrumbs = GetBreadcrumbManager(filterContext)
-				.PushBreadcrumb(
-					filterContext.HttpContext.Request.RawUrl,
-					breadcrumbItemTitle,
-					Level);
+            Breadcrumb[] breadcrumbs = bcm.PushBreadcrumb(rawUrl, breadcrumbItemTitle, Level);
+            session.SetObject("breadcrumbs", bcm.Breadcrumbs);
 
-			controller.ViewBag.Breadcrumbs = breadcrumbs;
-		    controller.ViewData["breadcrumbs"] = breadcrumbs;
+            controller.ViewBag.Breadcrumbs = breadcrumbs;
+            controller.ViewData["breadcrumbs"] = breadcrumbs;
 
             base.OnResultExecuting(filterContext);
-		}
-
-		private static IBreadcrumbManager GetBreadcrumbManager(ResultExecutingContext filterContext)
-		{
-			var bcm = filterContext.HttpContext.Session["breadcrumbManager"] as IBreadcrumbManager;
-			if (bcm == null)
-			{
-				bcm = new BreadcrumbManager();
-				filterContext.HttpContext.Session["breadcrumbManager"] = bcm;
-			}
-			return bcm;
-		}
-	}
+        }
+    }
 }

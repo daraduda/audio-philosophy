@@ -1,21 +1,19 @@
-﻿using System.Web.Mvc;
+using Microsoft.AspNetCore.Mvc;
 
 namespace SoundSystem.Controllers
 {
-	public class CategoryController : BaseController
-	{
-		public ActionResult Index()
-		{
-			ViewBag.Title = "Audiophilosophie | Kategorie";
+    public class CategoryController : BaseController
+    {
+        public IActionResult Index()
+        {
+            ViewBag.Title = "Audiophilosophie | Kategorie";
+            return View();
+        }
 
-			return View();
-		}
-
-		public ActionResult Views()
-		{
-			ViewBag.Title = "Audiophilosophie | Kategorie";
-
-			return View();
-		}
-	}
+        public IActionResult Views()
+        {
+            ViewBag.Title = "Audiophilosophie | Kategorie";
+            return View();
+        }
+    }
 }

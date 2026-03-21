@@ -1,5 +1,5 @@
 ﻿
-@using SoundSystem.Areas.Admin.Controllers.Helper.Html
+@using BizicoSoft.Solution.Web.Helpers.Html
 
 @{
 	Layout = null;
@@ -16,11 +16,13 @@
 	<meta name="viewport" content="width=device-width" />
 	<link rel="SHORTCUT ICON" href="@Url.Content("~/content/images/favicon.png")"/>
 
-	@Scripts.Render("~/bundles/admin-modernizr")
+	<script src="/Areas/Admin/Content/scripts/helper/modernizr.js"></script>
 
-	@Styles.Render("~/areas/admin/content/css/site-admin-default-styles")
-	@Styles.Render("~/areas/admin/content/css/site-admin-master")
-    @Styles.Render("~/content/widgets/items_views/css/items-views.css")
+	<link rel="stylesheet" href="/Areas/Admin/Content/css/base.css?v=3" />
+	<link rel="stylesheet" href="/Areas/Admin/Content/css/main.css?v=3" />
+	<link rel="stylesheet" href="/Areas/Admin/Content/css/jquery/jquery.selectBox.css" />
+	<link rel="stylesheet" href="/Areas/Admin/Content/css/jquery/ui-lightness/jquery-ui-1.10.4.min.css" />
+	<link rel="stylesheet" href="/Content/widgets/items_views/css/items-views.css" />
 
 
     @RenderSection("CssSection", false)
@@ -55,7 +57,9 @@
 			<p class="copyright">© Alle Rechte vorbehalten 2004-@DateTime.Now.Year Audiophilosophie®</p>
 		</div>
 
-		@Scripts.Render("~/bundles/site-admin-default-scripts")
+		<script src="/Areas/Admin/Content/scripts/jquery/jquery.min.js"></script>
+		<script src="/Areas/Admin/Content/scripts/jquery/jqueryui.min.js"></script>
+		<script src="/Areas/Admin/Content/scripts/common/sites.js"></script>
 		@RenderSection("ScriptSection", false)
 	</body>
 </html>

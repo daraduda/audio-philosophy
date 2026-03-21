@@ -45,6 +45,45 @@ input[type="text"], input[type="password"] {
     margin-bottom: 10px;
 }
 
+#breadcrumb {
+    clear: both;
+    margin: 0 0 12px 0;
+    padding: 5px 0;
+    border-bottom: 1px solid #e0e0e0;
+}
+
+#breadcrumb ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+#breadcrumb ul li {
+    display: inline-block;
+    font-size: 11px;
+    color: #555;
+}
+
+#breadcrumb ul li + li::before {
+    content: " › ";
+    color: #999;
+    padding: 0 4px;
+}
+
+#breadcrumb ul li a {
+    color: #4a7baa;
+    text-decoration: none;
+}
+
+#breadcrumb ul li a:hover {
+    text-decoration: underline;
+}
+
+#breadcrumb ul li:last-child {
+    color: #333;
+    font-weight: bold;
+}
+
 .command-conetnt {
     float: right;
     margin-right: 25px;
@@ -79,9 +118,9 @@ a.btn {
 
     a.btn:hover {
         padding: 5px;
-        background-color: #F3F3F3;
-        border: 1px solid #CCC;
-        color: #f07d12;
+        background-color: #222222;
+        border: 1px solid #222222;
+        color: #ffffff;
         text-align: center;
         cursor: pointer;
         text-decoration: none;
@@ -95,7 +134,7 @@ a.pointer {
 .site-address {
     height: 50px;
     width: 312px;
-    background-color: #f07d12;
+    background-color: #1a1a1a;
     font-family: 'Segoe-Semibold';
     font-size: 30px;
     color: #ffffff;
@@ -249,7 +288,7 @@ a.pointer {
     padding: 0 25px;
     margin-top: -63px;
     position: relative;
-    background-color: #f07d12;
+    background-color: #1a1a1a;
 }
 
 .copyright, .support {
@@ -306,12 +345,12 @@ a.pointer {
 
 .c-table-body-row {
     border: 1px solid #cacaca;
-    border-top: 1px solid #e5d3c2;
+    border-top: 1px solid #e0e0e0;
 }
 
     .c-table-body-row:nth-child(2n-1) {
-        background-color: #f1e7dd;
-        border: 1px solid #e5d3c2;
+        background-color: #f5f5f5;
+        border: 1px solid #e0e0e0;
     }
 
 .c-table-head-row {
@@ -338,7 +377,7 @@ a.pointer {
 }
 
 .c-table-body-row-title-link {
-    color: #f07d12;
+    color: #222222;
     text-decoration: underline;
 }
 
@@ -434,8 +473,8 @@ table tr.rowColor {
 
 #tableInner {
     width: 700px;
-    border-top: 1px solid #f07d12;
-    border-bottom: 1px solid #f07d12;
+    border-top: 1px solid #cccccc;
+    border-bottom: 1px solid #cccccc;
 }
 
     #tableInner .IDCell_100 {
@@ -665,7 +704,7 @@ textarea#InnerHtmlTextArea {
     margin: 15px 0px 0px 15px;
     font-size: 18px;
     text-transform: uppercase;
-    background: #f07d12;
+    background: #1a1a1a;
     color: #FFF;
     border: 0px none;
     outline: 0px none;
@@ -674,11 +713,11 @@ textarea#InnerHtmlTextArea {
 }
 
     .w8-button:hover {
-        background: #74A599;
+        background: #444444;
     }
 
     .w8-button:active {
-        background: #F6A953;
+        background: #666666;
     }
 
 
@@ -802,8 +841,8 @@ textarea#InnerHtmlTextArea {
 
 .table-wrapper {
     width: 700px;
-    border-top: 1px solid #f07d12;
-    border-bottom: 1px solid #f07d12;
+    border-top: 1px solid #cccccc;
+    border-bottom: 1px solid #cccccc;
 }
 
 .features-table-th:nth-child(2n+1) {

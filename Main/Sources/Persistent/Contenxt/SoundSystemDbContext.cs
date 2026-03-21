@@ -25,7 +25,7 @@ namespace Persistent.Contenxt
 
 		public DbSet<Series> Series { get; set; }
 
-		public DbSet<Version> Version { get; set; }
+		public DbSet<Model.Version> Version { get; set; }
 
 		public DbSet<Users>Users { get; set; }
 
@@ -39,15 +39,49 @@ namespace Persistent.Contenxt
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
+            // Explicit table name mappings (EF Core does not pluralize by default)
+            modelBuilder.Entity<Category>().ToTable("categories");
+            modelBuilder.Entity<HtmlContentsTranslations>().ToTable("htmlcontentstranslations");
+
+            // Items FK column names use snake_case in DB
+            modelBuilder.Entity<Items>()
+                .HasOne(i => i.Series)
+                .WithMany()
+                .HasForeignKey("series_id")
+                .IsRequired(false);
+
+            modelBuilder.Entity<Items>()
+                .HasOne(i => i.Version)
+                .WithMany()
+                .HasForeignKey("version_id")
+                .IsRequired(false);
+
+            // Files/Videos are not mapped via a join table — ignore the collection navigations
+            modelBuilder.Entity<Items>()
+                .Ignore(i => i.Files);
+
+            modelBuilder.Entity<Items>()
+                .Ignore(i => i.Videos);
+
             modelBuilder.Entity<Items>()
                 .HasMany<Photos>(p => p.Photos)
                 .WithMany(i => i.Items)
-                .UsingEntity(j => j.ToTable("itemsphotos"));
+                .UsingEntity(j =>
+                {
+                    j.ToTable("itemsphotos");
+                    j.Property<int>("ItemsId").HasColumnName("items_id");
+                    j.Property<int>("PhotosId").HasColumnName("photos_id");
+                });
 
 		    modelBuilder.Entity<Items>()
 		        .HasMany<Features>(f => f.Features)
 		        .WithMany(i => i.Items)
-		        .UsingEntity(j => j.ToTable("itemsfeatures"));
+		        .UsingEntity(j =>
+		        {
+		            j.ToTable("itemsfeatures");
+		            j.Property<int>("ItemsId").HasColumnName("items_id");
+		            j.Property<int>("FeaturesId").HasColumnName("features_id");
+		        });
 
             /*HtmlContents*/
             modelBuilder.Entity<HtmlContentsTranslations>()

@@ -8,11 +8,11 @@
 
 	<title>@ViewBag.Title</title>
 
-	@Styles.Render("~/Content/css/landing")
+	<link rel="stylesheet" href="~/Content/css/landing" />
 
-	@Scripts.Render("~/bundles/modernizr")
-	@Scripts.Render("~/bundles/jquery")
-	@Scripts.Render("~/bundles/bootstrap")
+	<script src="~/modernizr"></script>
+	<script src="~/jquery"></script>
+	<script src="~/bootstrap"></script>
 	
 	@RenderSection("scripts", required: false)
 </head>

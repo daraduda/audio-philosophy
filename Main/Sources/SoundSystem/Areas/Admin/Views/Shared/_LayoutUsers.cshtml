@@ -13,10 +13,12 @@
 	<meta name="viewport" content="width=device-width" />
     <link rel="SHORTCUT ICON" href="@Url.Content("~/content/images/favicon.png")"/>
 
-	@Scripts.Render("~/bundles/admin-modernizr")
+	<script src="/Areas/Admin/Content/scripts/helper/modernizr.js"></script>
 
-	@Styles.Render("~/Areas/Admin/content/css/site-admin-default-styles")
-	@Styles.Render("~/Areas/Admin/content/css/site-admin-master")
+	<link rel="stylesheet" href="/Areas/Admin/Content/css/base.css" />
+	<link rel="stylesheet" href="/Areas/Admin/Content/css/main.css" />
+	<link rel="stylesheet" href="/Areas/Admin/Content/css/jquery/jquery.selectBox.css" />
+	<link rel="stylesheet" href="/Areas/Admin/Content/css/jquery/ui-lightness/jquery-ui-1.10.4.min.css" />
 
 	@RenderSection("CssSection", false)
 </head>
@@ -40,7 +42,8 @@
 		<p class="copyright">© Alle Rechte vorbehalten 2004-@DateTime.Now.Year Audiophilosophie®</p>
 	</div>
 	
-	@Scripts.Render("~/bundles/site-admin-default-logon-scripts")
-	@Scripts.Render("~/bundles/site-admin-logon-scripts")
+	<script src="/Areas/Admin/Content/scripts/jquery/jquery.min.js"></script>
+	<script src="/Areas/Admin/Content/scripts/jquery/jquery.validate.min.js"></script>
+	<script src="/Areas/Admin/Content/scripts/common/validation.js"></script>
 </body>
 </html>

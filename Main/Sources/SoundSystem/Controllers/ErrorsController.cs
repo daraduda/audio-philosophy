@@ -1,56 +1,40 @@
-﻿using System.Web;
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Mvc;
 
 namespace SoundSystem.Controllers
 {
-	public sealed class ErrorsController : Controller
-	{
-		public ActionResult NotFound()
-		{
-			ActionResult result;
+    public sealed class ErrorsController : Controller
+    {
+        public IActionResult NotFound()
+        {
+            string model = Request.Path.Value + Request.QueryString.Value;
+            bool isAjax = Request.Headers["X-Requested-With"] == "XMLHttpRequest";
 
-			object model = Request.Url.PathAndQuery;
+            if (!isAjax)
+                return View("NotFound", model);
+            else
+                return PartialView("NotFound", model);
+        }
 
-			if (!Request.IsAjaxRequest())
-				result = View("NotFound");
-			else
-				result = PartialView("NotFound");
+        public IActionResult Exceptions()
+        {
+            string model = Request.Path.Value + Request.QueryString.Value;
+            ViewBag.Error = RouteData.Values["error"]?.ToString() ?? string.Empty;
 
-			return result;
-		}
+            bool isAjax = Request.Headers["X-Requested-With"] == "XMLHttpRequest";
+            if (!isAjax)
+                return View(model);
+            else
+                return PartialView("Exceptions", model);
+        }
 
-		public ActionResult Exceptions()
-		{
-			ActionResult result;
-
-			object model = Request.Url.PathAndQuery;
-
-			HttpException exept = (HttpException)this.RouteData.Values["error"];
-			ViewBag.Error = ":: " + exept.Message + " :: ";
-
-			if (!Request.IsAjaxRequest())
-				result = View(model);
-			else
-				result = PartialView("Exceptions");
-
-			return result;
-		}
-
-		public ActionResult General()
-		{
-			ActionResult result;
-
-			object model = Request.Url.PathAndQuery;
-
-			HttpException exept = (HttpException)this.RouteData.Values["error"];
-			//ViewBag.Error = ":: " + exept.Message + " :: ";
-
-			if (!Request.IsAjaxRequest())
-				result = PartialView(model);
-			else
-				result = PartialView("General");
-
-			return result;
-		}
-	}
+        public IActionResult General()
+        {
+            string model = Request.Path.Value + Request.QueryString.Value;
+            bool isAjax = Request.Headers["X-Requested-With"] == "XMLHttpRequest";
+            if (!isAjax)
+                return PartialView(model);
+            else
+                return PartialView("General", model);
+        }
+    }
 }

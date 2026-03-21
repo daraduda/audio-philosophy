@@ -6,16 +6,23 @@
 	<link rel="shortcut icon" href="@Url.Content("~/Content/images/favicon.png")" type="image/vnd.microsoft.icon"/>
 	<title>@ViewBag.Title</title>
 
-	@Styles.Render("~/Content/css")
+	<link rel="stylesheet" href="/Content/css/bootstrap.min.css" />
+	<link rel="stylesheet" href="/Content/css/Site.css" />
+	<link rel="stylesheet" href="/Content/css/navigation/component.css?v=2" />
+	<link rel="stylesheet" href="/Content/css/navigation/demo.css" />
+	<link rel="stylesheet" href="/Content/css/navigation/normalize.css" />
 
-	@Scripts.Render("~/bundles/modernizr")
-	@Scripts.Render("~/bundles/jquery")
-	@Scripts.Render("~/bundles/bootstrap")
+	<script src="/Content/scripts/modernizr-2.8.3.js"></script>
+	<script src="/Content/scripts/jquery-2.1.4.min.js"></script>
+	<script src="/Content/scripts/sites/common.js"></script>
+	<script src="/Content/scripts/sites/jquery.seourl.min.js"></script>
+	<script src="/Content/scripts/bootstrap.min.js"></script>
+	<script src="/Content/scripts/respond.min.js"></script>
 	
 	@RenderSection("scripts", required: false)
 </head>
 <body>
-	<div class="navbar navbar-inverse">
+	<div class="navbar navbar-default">
 		<div class="container">
 			<div class="navbar-header">
 				<button type="button" class="navbar-toggle" data-toggle="collapse" data-target=".navbar-collapse">

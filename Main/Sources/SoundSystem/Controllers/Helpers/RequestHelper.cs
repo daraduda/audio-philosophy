@@ -1,27 +1,17 @@
-﻿using System.Web;
+using SoundSystem.Infrastructure;
 
 namespace SoundSystem.Controllers.Helpers
 {
-	public static class RequestHelper
-	{
-		public static string GetBaseUrl()
-		{
-		    string baseUrl = string.Empty;
+    public static class RequestHelper
+    {
+        public static string GetBaseUrl()
+        {
+            var context = ServiceLocator.CurrentHttpContext;
+            if (context == null)
+                return string.Empty;
 
-            if (HttpContext.Current == null)
-		        return string.Empty;
-
-            HttpRequest request = HttpContext.Current.Request;
-			string appUrl = HttpRuntime.AppDomainAppVirtualPath;
-
-            if (!string.IsNullOrWhiteSpace(appUrl))
-		    {
-		        appUrl += "/";
-
-		        baseUrl = $"{request.Url.Scheme}://{request.Url.Authority}{appUrl.Replace("//", "/")}";
-		    }
-
-		    return baseUrl;
-		}
-	}
+            var request = context.Request;
+            return $"{request.Scheme}://{request.Host}{request.PathBase}/";
+        }
+    }
 }

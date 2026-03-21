@@ -1,4 +1,3 @@
-﻿@using Admin.Controllers.Helpers.Html
 @using BizicoSoft.Solution.Web.Helpers.Html
 @using Model.Properties
 
@@ -92,10 +91,15 @@
 
 @section ScriptSection
 {
-    @Scripts.Render("~/bundles/site-admin-edit-scripts")
+    <script src="/Areas/Admin/Content/scripts/jquery/jquery.validate.min.js"></script>
+    <script src="/Areas/Admin/Content/scripts/jquery/additional-methods.min.js"></script>
+    <script src="/Areas/Admin/Content/scripts/jquery/jquery.selectBox.min.js"></script>
+    <script src="/Areas/Admin/Content/scripts/common/validation.js"></script>
+    <script src="/Areas/Admin/Content/scripts/common/tiny_mce/tiny_mce.js"></script>
+    <script src="/Areas/Admin/Content/scripts/jquery/jquery.ui.datepicker-ru.min.js"></script>
 
     @if (ViewBag.CurrentCulture != "en")
     {
-        @Scripts.Render(srcValidateLocalization);
+        <script src="@srcValidateLocalization"></script>
     }
 }

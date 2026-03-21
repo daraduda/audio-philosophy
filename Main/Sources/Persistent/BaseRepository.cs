@@ -1,6 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Data.Entity;
+using Microsoft.EntityFrameworkCore;
 using System.Linq;
 using System.Linq.Expressions;
 using Model.Interfaces;
@@ -17,9 +17,6 @@ namespace Persistent
 		{
 			_dataContext = dataContext;
             _dbSet = dataContext.Set<T>();
-
-            dataContext.Configuration.LazyLoadingEnabled = false;
-		    dataContext.Configuration.ProxyCreationEnabled = false;
         }
 
         public void Save(T entity)
