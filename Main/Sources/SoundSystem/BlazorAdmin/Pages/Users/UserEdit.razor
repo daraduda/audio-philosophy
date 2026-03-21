@@ -1,0 +1,107 @@
+@page "/blazor-admin/users/edit/{Id:int}"
+@attribute [Authorize]
+@using Persistent.Managers
+@using SoundSystem.Areas.Admin.Controllers.Helper
+@inject NavigationManager Nav
+
+<PageTitle>Edit User – Admin</PageTitle>
+
+@if (_loading)
+{
+    <p>Loading…</p>
+}
+else if (_user != null)
+{
+    <div class="command-conetnt">
+        <button class="btn" @onclick="SaveAsync">Save</button>
+        <a href="/blazor-admin/users" class="btn">Cancel</a>
+    </div>
+
+    <div class="title">Change Password</div>
+    <div class="clear"></div>
+
+    <div id="data-content" class="mtop20">
+        <div class="top-10">
+            <div class="fBold">Login: @_user.Login</div>
+        </div>
+        <div class="top-10">
+            <div class="left fBold">Current Password:</div><br />
+            <input type="password" class="globalInput" @bind="_oldPassword" />
+            <div class="clear"></div>
+        </div>
+        <div class="top-10">
+            <div class="left fBold">New Password:</div><br />
+            <input type="password" class="globalInput" @bind="_newPassword" />
+            <div class="clear"></div>
+        </div>
+        <div class="top-10">
+            <div class="left fBold">Confirm Password:</div><br />
+            <input type="password" class="globalInput" @bind="_confirmPassword" />
+            <div class="clear"></div>
+        </div>
+    </div>
+}
+
+@if (_errorMessage != null)
+{
+    <div class="message error">@_errorMessage</div>
+}
+
+@code {
+    [Parameter] public int Id { get; set; }
+
+    private bool _loading = true;
+    private Users? _user;
+    private string _oldPassword = string.Empty;
+    private string _newPassword = string.Empty;
+    private string _confirmPassword = string.Empty;
+    private string? _errorMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _user = await Task.Run(() =>
+        {
+            try { return new ManagerRepository().UsersRepository.GetUser(Id); }
+            catch { return null; }
+        });
+        _loading = false;
+    }
+
+    private async Task SaveAsync()
+    {
+        if (_user == null) return;
+
+        var oldHash = CryptographyHelper.GetHashString(_oldPassword).ToString();
+        if (oldHash != _user.Password)
+        {
+            _errorMessage = "Current password is incorrect.";
+            return;
+        }
+        if (_newPassword != _confirmPassword)
+        {
+            _errorMessage = "New passwords do not match.";
+            return;
+        }
+        if (string.IsNullOrWhiteSpace(_newPassword))
+        {
+            _errorMessage = "New password cannot be empty.";
+            return;
+        }
+
+        try
+        {
+            await Task.Run(() =>
+            {
+                var repo = new ManagerRepository();
+                var fresh = repo.UsersRepository.GetUser(_user.Id);
+                fresh.Password = CryptographyHelper.GetHashString(_newPassword).ToString();
+                repo.UsersRepository.Save(fresh);
+            });
+            Nav.NavigateTo("/blazor-admin/users/profile");
+        }
+        catch (Exception ex)
+        {
+            _errorMessage = $"Save failed: {ex.Message}";
+        }
+    }
+}

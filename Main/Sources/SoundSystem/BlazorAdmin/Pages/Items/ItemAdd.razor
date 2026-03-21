@@ -1,0 +1,148 @@
+@page "/blazor-admin/items/{CategoryId:int}/add"
+@attribute [Authorize]
+@using Microsoft.AspNetCore.Hosting
+@using Persistent.Managers
+@using SoundSystem.Areas.Admin.Controllers.Utils
+@inject NavigationManager Nav
+@inject IWebHostEnvironment Env
+
+<PageTitle>Add Product – Admin</PageTitle>
+
+<div class="command-conetnt">
+    <button class="btn" @onclick="SaveAsync" disabled="@_saving">Save</button>
+    <a href="/blazor-admin/items/@CategoryId" class="btn">Cancel</a>
+</div>
+
+<div class="title">Add Product</div>
+<div class="clear"></div>
+
+<div id="data-content">
+    <div class="top-10">
+        <div class="fBold">Name:</div>
+        <input type="text" class="globalInput" @bind="_name" />
+    </div>
+    <div class="top-10">
+        <div class="fBold">Description:</div>
+        <textarea class="globalInput" @bind="_description" rows="5"></textarea>
+    </div>
+    <div class="top-10">
+        <div class="fBold">Technology Description:</div>
+        <textarea class="globalInput" @bind="_techDescription" rows="5"></textarea>
+    </div>
+    <div class="top-10">
+        <div class="fBold">Photos (select multiple):</div>
+        <InputFile OnChange="OnFilesSelected" multiple accept="image/*" />
+        @if (_selectedFiles.Count > 0)
+        {
+            <div class="f12 mtop10">@_selectedFiles.Count file(s) selected</div>
+            <div class="top-10">
+                <div class="fBold">Main photo (0-based index):</div>
+                <input type="number" class="globalInput" style="width:60px;" @bind="_mainPhotoIndex" min="0" max="@(_selectedFiles.Count - 1)" />
+            </div>
+        }
+    </div>
+    <div class="top-10">
+        <div class="fBold">Features:</div>
+        @foreach (var f in _availableFeatures)
+        {
+            <label style="display:block;margin:2px 0;">
+                <input type="checkbox" @onchange="e => ToggleFeature(f.Id, (bool)e.Value!)" />
+                @f.Name – @f.Value
+            </label>
+        }
+    </div>
+</div>
+
+@if (_errorMessage != null)
+{
+    <div class="message error">@_errorMessage</div>
+}
+
+@code {
+    [Parameter] public int CategoryId { get; set; }
+
+    private string _name = string.Empty;
+    private string _description = string.Empty;
+    private string _techDescription = string.Empty;
+    private List<IBrowserFile> _selectedFiles = new();
+    private int _mainPhotoIndex;
+    private IList<Features> _availableFeatures = new List<Features>();
+    private HashSet<int> _selectedFeatureIds = new();
+    private bool _saving;
+    private string? _errorMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _availableFeatures = await Task.Run(() => new ManagerRepository().FeaturesRepository.GetFeatures());
+    }
+
+    private void OnFilesSelected(InputFileChangeEventArgs e)
+    {
+        _selectedFiles = e.GetMultipleFiles(20).ToList();
+    }
+
+    private void ToggleFeature(int id, bool selected)
+    {
+        if (selected) _selectedFeatureIds.Add(id);
+        else _selectedFeatureIds.Remove(id);
+    }
+
+    private async Task SaveAsync()
+    {
+        _saving = true;
+        _errorMessage = null;
+        try
+        {
+            var uploadDir = Path.Combine(Env.ContentRootPath, "Content", "Uploads",
+                FileTransfer.ImagesDirectoryPath);
+            Directory.CreateDirectory(uploadDir);
+
+            var photos = new List<Photos>();
+            for (int i = 0; i < _selectedFiles.Count; i++)
+            {
+                var file = _selectedFiles[i];
+                var destPath = Path.Combine(uploadDir, file.Name);
+                await using var dest = File.OpenWrite(destPath);
+                await using var src = file.OpenReadStream(maxAllowedSize: 20 * 1024 * 1024);
+                await src.CopyToAsync(dest);
+
+                photos.Add(new Photos
+                {
+                    FileName = FileTransfer.ImagesDirectoryFull + file.Name,
+                    Description = "Home Sound System",
+                    IsMain = i == _mainPhotoIndex,
+                    CreateDate = DateTime.Now
+                });
+            }
+
+            await Task.Run(() =>
+            {
+                var repo = new ManagerRepository();
+                var category = repo.CategoryRepository.GetCategory(CategoryId);
+                var features = _selectedFeatureIds
+                    .Select(id => repo.FeaturesRepository.GetFeatures(id))
+                    .ToList();
+
+                var item = new Items
+                {
+                    Category = category,
+                    Name = _name,
+                    Description = _description,
+                    TechnologyDescription = _techDescription,
+                    Photos = photos,
+                    Features = features,
+                    CreateDate = DateTime.Now,
+                    UpdateDate = DateTime.Now
+                };
+                repo.ItemsRepository.Save(item);
+            });
+
+            Nav.NavigateTo($"/blazor-admin/items/{CategoryId}");
+        }
+        catch (Exception ex)
+        {
+            _errorMessage = $"Save failed: {ex.Message}";
+            _saving = false;
+        }
+    }
+}

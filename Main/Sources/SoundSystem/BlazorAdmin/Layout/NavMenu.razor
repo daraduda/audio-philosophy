@@ -1,0 +1,39 @@
+@inject NavigationManager Nav
+
+<nav>
+    <ul class="l-menu">
+        <li class="l-menu-item">
+            <a class="l-menu-item-link @(IsActive("/blazor-admin/dashboard") ? "selected" : "")"
+               href="/blazor-admin/dashboard">HOME</a>
+        </li>
+        <li class="l-menu-item">
+            <a class="l-menu-item-link @(IsActivePrefix("/blazor-admin/sections") || IsActivePrefix("/blazor-admin/categories") || IsActivePrefix("/blazor-admin/html") || IsActivePrefix("/blazor-admin/items") ? "selected" : "")"
+               href="/blazor-admin/sections">OTHER SECTIONS</a>
+        </li>
+        <li class="l-menu-item">
+            <a class="l-menu-item-link @(IsActivePrefix("/blazor-admin/social-buttons") ? "selected" : "")"
+               href="/blazor-admin/social-buttons">SOCIAL BUTTONS</a>
+        </li>
+        <li class="l-menu-item">
+            <a class="l-menu-item-link @(IsActivePrefix("/blazor-admin/file-manager") ? "selected" : "")"
+               href="/blazor-admin/file-manager">FILE MANAGER</a>
+        </li>
+        <li class="l-menu-item">
+            <a class="l-menu-item-link @(IsActivePrefix("/blazor-admin/features") ? "selected" : "")"
+               href="/blazor-admin/features">FEATURES</a>
+        </li>
+        <li class="l-menu-item">
+            <a class="l-menu-item-link @(IsActivePrefix("/blazor-admin/home-service-buttons") ? "selected" : "")"
+               href="/blazor-admin/home-service-buttons">HOME SERVICE BUTTONS</a>
+        </li>
+    </ul>
+</nav>
+
+@code {
+    private bool IsActive(string href)
+        => string.Equals(Nav.ToBaseRelativePath(Nav.Uri), href.TrimStart('/'), StringComparison.OrdinalIgnoreCase)
+        || string.Equals(Nav.Uri, Nav.BaseUri.TrimEnd('/') + href, StringComparison.OrdinalIgnoreCase);
+
+    private bool IsActivePrefix(string prefix)
+        => Nav.Uri.Contains(prefix, StringComparison.OrdinalIgnoreCase);
+}

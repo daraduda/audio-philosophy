@@ -39,7 +39,7 @@ namespace SoundSystem.Areas.Admin.Controllers
             Users? users = _membership.LogOn(login, password);
 
             if (users != null)
-                return RedirectToAction("Dashboard", "Home");
+                return Redirect("/blazor-admin/dashboard");
 
             HttpContextCacheHelpers.SetMessage("Falsche E-Mail Login oder Passwort. Bitte versuchen Sie es erneut.");
             return RedirectToAction("LogOn", "Users");

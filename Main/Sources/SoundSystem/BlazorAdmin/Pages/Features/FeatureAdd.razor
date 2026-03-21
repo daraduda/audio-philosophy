@@ -1,0 +1,57 @@
+@page "/blazor-admin/features/add"
+@attribute [Authorize]
+@inject NavigationManager Nav
+
+<PageTitle>Add Feature – Admin</PageTitle>
+
+<div class="command-conetnt">
+    <a class="btn" href="/blazor-admin/features">Cancel</a>
+</div>
+
+<div class="title">Add Feature</div>
+<div class="clear"></div>
+
+@if (_error != null)
+{
+    <div class="message error">@_error</div>
+}
+
+<div class="mleft20 mtop20">
+    <label class="globalLabel">Name</label>
+    <input type="text" class="globalInput" @bind="_name" />
+
+    <label class="globalLabel mtop10">Value</label>
+    <input type="text" class="globalInput" @bind="_value" />
+
+    <button class="btn mtop10" @onclick="SaveAsync">Save</button>
+</div>
+
+@code {
+    private string _name = string.Empty;
+    private string _value = string.Empty;
+    private string? _error;
+
+    private void SaveAsync()
+    {
+        if (string.IsNullOrWhiteSpace(_name))
+        {
+            _error = "Name is required.";
+            return;
+        }
+        try
+        {
+            var feature = new Features
+            {
+                Name = _name,
+                Value = _value,
+                CreateDate = DateTime.Now
+            };
+            new Persistent.Managers.ManagerRepository().FeaturesRepository.Save(feature);
+            Nav.NavigateTo("/blazor-admin/features");
+        }
+        catch
+        {
+            _error = "Could not save feature.";
+        }
+    }
+}

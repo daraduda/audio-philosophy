@@ -1,0 +1,111 @@
+@page "/blazor-admin/categories/add"
+@attribute [Authorize]
+@using Microsoft.AspNetCore.Hosting
+@using Model.Translation
+@using Persistent.Managers
+@using SoundSystem.Areas.Admin.Controllers.Utils
+@inject NavigationManager Nav
+@inject IWebHostEnvironment Env
+
+<PageTitle>Add Category – Admin</PageTitle>
+
+<div class="command-conetnt">
+    <button class="btn" @onclick="SaveAsync">Save</button>
+    <a href="/blazor-admin/categories" class="btn">Cancel</a>
+</div>
+
+<div class="title">Categories</div>
+<div class="clear"></div>
+
+<div id="data-content">
+    <div class="top-10">
+        <div class="left fBold">Name:</div><br />
+        <input type="text" class="globalInput" @bind="_name" />
+        <div class="clear"></div>
+    </div>
+    <div class="top-10">
+        <div class="left fBold">Html:</div><br />
+        <textarea class="globalInput" @bind="_html" rows="6"></textarea>
+        <div class="clear"></div>
+    </div>
+    <div class="top-10">
+        <div class="left fBold">Image:</div><br />
+        <InputFile OnChange="OnFileSelected" accept="image/*" />
+        @if (!string.IsNullOrEmpty(_previewPath))
+        {
+            <img src="@_previewPath" style="max-height:80px;margin-top:8px;" alt="preview" />
+        }
+        <div class="clear"></div>
+    </div>
+    <div class="top-10">
+        <label>
+            <input type="checkbox" @bind="_isVisible" /> Visible
+        </label>
+    </div>
+</div>
+
+@if (_errorMessage != null)
+{
+    <div class="message error">@_errorMessage</div>
+}
+
+@code {
+    private string _name = string.Empty;
+    private string _html = string.Empty;
+    private bool _isVisible = true;
+    private string? _errorMessage;
+    private string? _previewPath;
+    private IBrowserFile? _selectedFile;
+
+    private void OnFileSelected(InputFileChangeEventArgs e)
+    {
+        _selectedFile = e.File;
+        _previewPath = null; // reset; preview not available server-side without extra work
+    }
+
+    private async Task SaveAsync()
+    {
+        try
+        {
+            string imagePath = FileTransfer.ImageDefaultCategory;
+
+            if (_selectedFile != null)
+            {
+                var uploadDir = Path.Combine(Env.ContentRootPath, "Content", "Uploads",
+                    FileTransfer.ImagesDirectoryCategoryPath);
+                Directory.CreateDirectory(uploadDir);
+                var destPath = Path.Combine(uploadDir, _selectedFile.Name);
+                await using var dest = File.OpenWrite(destPath);
+                await using var src = _selectedFile.OpenReadStream(maxAllowedSize: 10 * 1024 * 1024);
+                await src.CopyToAsync(dest);
+                imagePath = FileTransfer.ImagesDirectoryCategoryFull + _selectedFile.Name;
+            }
+
+            await Task.Run(() =>
+            {
+                var category = new Category
+                {
+                    CreateDate = DateTime.Now,
+                    ImagePath = imagePath,
+                    IsShowCategory = _isVisible,
+                    Translations = new List<CategoryTranslations>
+                    {
+                        new CategoryTranslations
+                        {
+                            LanguageCode = "de",
+                            Name = _name,
+                            Html = _html
+                        }
+                    }
+                };
+                new ManagerRepository().CategoryRepository.Save(category);
+            });
+
+            Nav.NavigateTo("/blazor-admin/categories");
+        }
+        catch (Exception ex)
+        {
+            _errorMessage = $"Save failed: {ex.Message}";
+        }
+    }
+}

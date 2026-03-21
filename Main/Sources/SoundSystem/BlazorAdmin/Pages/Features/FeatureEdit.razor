@@ -1,0 +1,73 @@
+@page "/blazor-admin/features/edit/{Id:int}"
+@attribute [Authorize]
+@inject NavigationManager Nav
+
+<PageTitle>Edit Feature – Admin</PageTitle>
+
+<div class="command-conetnt">
+    <a class="btn" href="/blazor-admin/features/@Id">Back</a>
+</div>
+
+<div class="title">Edit Feature</div>
+<div class="clear"></div>
+
+@if (_notFound)
+{
+    <div class="message error">Feature not found.</div>
+}
+else
+{
+    @if (_error != null)
+    {
+        <div class="message error">@_error</div>
+    }
+
+    <div class="mleft20 mtop20">
+        <label class="globalLabel">Name</label>
+        <input type="text" class="globalInput" @bind="_name" />
+
+        <label class="globalLabel mtop10">Value</label>
+        <input type="text" class="globalInput" @bind="_value" />
+
+        <button class="btn mtop10" @onclick="SaveAsync">Save</button>
+    </div>
+}
+
+@code {
+    [Parameter] public int Id { get; set; }
+
+    private string _name = string.Empty;
+    private string _value = string.Empty;
+    private bool _notFound;
+    private string? _error;
+    private Features? _feature;
+
+    protected override void OnParametersSet()
+    {
+        _feature = new Persistent.Managers.ManagerRepository().FeaturesRepository.GetFeatures(Id);
+        if (_feature == null) { _notFound = true; return; }
+        _name = _feature.Name;
+        _value = _feature.Value;
+    }
+
+    private void SaveAsync()
+    {
+        if (_feature == null) return;
+        if (string.IsNullOrWhiteSpace(_name))
+        {
+            _error = "Name is required.";
+            return;
+        }
+        try
+        {
+            _feature.Name = _name;
+            _feature.Value = _value;
+            new Persistent.Managers.ManagerRepository().FeaturesRepository.Save(_feature);
+            Nav.NavigateTo($"/blazor-admin/features/{Id}");
+        }
+        catch
+        {
+            _error = "Could not save feature.";
+        }
+    }
+}

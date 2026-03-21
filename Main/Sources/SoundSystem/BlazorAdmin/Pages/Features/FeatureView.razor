@@ -1,0 +1,61 @@
+@page "/blazor-admin/features/{Id:int}"
+@attribute [Authorize]
+@inject NavigationManager Nav
+
+<PageTitle>Feature – Admin</PageTitle>
+
+@if (_feature == null)
+{
+    <div class="mleft20 mtop10">Feature not found.</div>
+}
+else
+{
+    <div class="command-conetnt">
+        <a class="btn" href="/blazor-admin/features/edit/@_feature.Id">Edit</a>
+        <button class="btn" @onclick="DeleteAsync">Delete</button>
+        <a class="btn" href="/blazor-admin/features">Back</a>
+    </div>
+
+    <div class="title">@_feature.Name</div>
+    <div class="clear"></div>
+
+    @if (_error != null)
+    {
+        <div class="message error">@_error</div>
+    }
+
+    <div class="mleft20 mtop20">
+        <table class="fArial f12">
+            <tr><td class="Cell_125"><strong>Name</strong></td><td>@_feature.Name</td></tr>
+            <tr><td class="Cell_125"><strong>Value</strong></td><td>@_feature.Value</td></tr>
+            <tr><td class="Cell_125"><strong>Products</strong></td><td>@(_feature.Items?.Count ?? 0)</td></tr>
+            <tr><td class="Cell_125"><strong>Created</strong></td><td>@_feature.CreateDate</td></tr>
+        </table>
+    </div>
+}
+
+@code {
+    [Parameter] public int Id { get; set; }
+
+    private Features? _feature;
+    private string? _error;
+
+    protected override void OnParametersSet()
+    {
+        _feature = new Persistent.Managers.ManagerRepository().FeaturesRepository.GetFeatures(Id);
+    }
+
+    private void DeleteAsync()
+    {
+        if (_feature == null) return;
+        try
+        {
+            new Persistent.Managers.ManagerRepository().FeaturesRepository.Remove(_feature.Id);
+            Nav.NavigateTo("/blazor-admin/features");
+        }
+        catch
+        {
+            _error = "Could not delete feature.";
+        }
+    }
+}

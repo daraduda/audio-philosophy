@@ -1,0 +1,70 @@
+@page "/blazor-admin/home-service-buttons"
+@attribute [Authorize]
+
+<PageTitle>Home Service Buttons – Admin</PageTitle>
+
+<div class="command-conetnt">
+    <a class="btn" href="/blazor-admin/home-service-buttons/add">Add</a>
+</div>
+
+<div class="title">Home Service Buttons</div>
+<div class="clear"></div>
+
+@if (_buttons == null)
+{
+    <div class="mleft20 mtop10">Loading...</div>
+}
+else if (_buttons.Count == 0)
+{
+    <div class="mleft20 mtop10">No buttons found.</div>
+}
+else
+{
+    <div id="tableContent">
+        <table class="fArial f12" id="tableInner">
+            <thead>
+                <tr>
+                    <th class="Cell_125">Name</th>
+                    <th class="Cell_80">Image</th>
+                    <th class="Cell_80">Image (Hover)</th>
+                    <th class="Cell_20">Order</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var btn in _buttons)
+                {
+                    <tr>
+                        <td class="Cell_125">
+                            <a class="linkColor" href="/blazor-admin/home-service-buttons/@btn.Id">@btn.Name</a>
+                        </td>
+                        <td class="Cell_80">
+                            @if (!string.IsNullOrEmpty(btn.FileName))
+                            {
+                                <img src="/Content/Uploads/homeservicebuttons/@btn.FileName"
+                                     alt="@btn.Name" style="max-width:60px;max-height:40px;" />
+                            }
+                        </td>
+                        <td class="Cell_80">
+                            @if (!string.IsNullOrEmpty(btn.HoverFileName))
+                            {
+                                <img src="/Content/Uploads/homeservicebuttons/@btn.HoverFileName"
+                                     alt="@btn.Name (hover)" style="max-width:60px;max-height:40px;" />
+                            }
+                        </td>
+                        <td class="Cell_20">@btn.Order</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+@code {
+    private IList<HomeServiceButtons>? _buttons;
+
+    protected override void OnInitialized()
+    {
+        _buttons = new Persistent.Managers.ManagerRepository()
+            .HomeServiceButtonsRepository.GetHomeServiceButtons();
+    }
+}

@@ -1,0 +1,101 @@
+@page "/blazor-admin/file-manager"
+@attribute [Authorize]
+@using SoundSystem.Areas.Admin.Controllers.Utils
+@inject NavigationManager Nav
+
+<PageTitle>File Manager – Admin</PageTitle>
+
+<div class="command-conetnt">
+    <button class="btn" @onclick="() => _showCreateDir = true">Create Directory</button>
+</div>
+
+<div class="title">Directories</div>
+<div class="clear"></div>
+
+@if (_showCreateDir)
+{
+    <div class="top-10" style="display:flex;align-items:center;gap:8px;">
+        <input type="text" class="globalInput" @bind="_newDirName" placeholder="Directory name" style="width:220px;" />
+        <button class="btn" @onclick="CreateDirectoryAsync">Create</button>
+        <button class="btn" @onclick="() => { _showCreateDir = false; _newDirName = string.Empty; }">Cancel</button>
+    </div>
+}
+
+@if (_errorMessage != null)
+{
+    <div class="message error">@_errorMessage</div>
+}
+
+<div id="tableContent">
+    <table class="fArial f12" id="tableInner">
+        <thead>
+            <tr>
+                <th class="Cell_125">Directory Name</th>
+                <th class="Cell_50">Files</th>
+                <th class="Cell_50">Created</th>
+                <th class="Cell_80">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var dir in _directories)
+            {
+                <tr>
+                    <td class="Cell_125">
+                        <a class="linkColor" href="/blazor-admin/file-manager/@Uri.EscapeDataString(dir.Name)">@dir.Name</a>
+                    </td>
+                    <td class="Cell_50">@dir.GetFiles().Length</td>
+                    <td class="Cell_50">@dir.CreationTime.ToShortDateString()</td>
+                    <td class="Cell_80">
+                        <button class="btn" @onclick="() => DeleteDirAsync(dir.Name)">Delete</button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@code {
+    private DirectoryInfo[] _directories = Array.Empty<DirectoryInfo>();
+    private bool _showCreateDir;
+    private string _newDirName = string.Empty;
+    private string? _errorMessage;
+
+    protected override void OnInitialized()
+    {
+        LoadDirs();
+    }
+
+    private void LoadDirs()
+    {
+        _directories = FileTransfer.GetDirectoryInfos();
+    }
+
+    private async Task CreateDirectoryAsync()
+    {
+        if (string.IsNullOrWhiteSpace(_newDirName)) return;
+        // Prevent directory traversal
+        if (_newDirName.Contains("..") || Path.IsPathRooted(_newDirName))
+        {
+            _errorMessage = "Invalid directory name.";
+            return;
+        }
+        await Task.Run(() => FileTransfer.CreateDirectory(_newDirName));
+        _newDirName = string.Empty;
+        _showCreateDir = false;
+        _errorMessage = null;
+        LoadDirs();
+    }
+
+    private async Task DeleteDirAsync(string dirName)
+    {
+        // Prevent directory traversal
+        if (dirName.Contains("..") || Path.IsPathRooted(dirName))
+        {
+            _errorMessage = "Access denied.";
+            return;
+        }
+        await Task.Run(() => FileTransfer.DeleteFolder(dirName));
+        _errorMessage = null;
+        LoadDirs();
+    }
+}

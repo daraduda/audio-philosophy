@@ -1,0 +1,70 @@
+@page "/blazor-admin/social-buttons/add"
+@attribute [Authorize]
+@using Persistent.Managers
+@inject NavigationManager Nav
+
+<PageTitle>Add Social Button – Admin</PageTitle>
+
+<div class="command-conetnt">
+    <button class="btn" @onclick="SaveAsync">Save</button>
+    <a href="/blazor-admin/social-buttons" class="btn">Cancel</a>
+</div>
+
+<div class="title">Social Buttons</div>
+<div class="clear"></div>
+
+<div id="data-content">
+    <div class="top-10">
+        <div class="fBold">Name:</div>
+        <input type="text" class="globalInput" @bind="_name" />
+    </div>
+    <div class="top-10">
+        <div class="fBold">Inner Html:</div>
+        <textarea class="globalInput" @bind="_innerHtml" rows="4"></textarea>
+    </div>
+    <div class="top-10">
+        <div class="fBold">Order:</div>
+        <input type="number" class="globalInput" style="width:80px;" @bind="_order" min="0" />
+    </div>
+    <div class="top-10">
+        <label><input type="checkbox" @bind="_isActive" /> Active</label>
+    </div>
+</div>
+
+@if (_errorMessage != null)
+{
+    <div class="message error">@_errorMessage</div>
+}
+
+@code {
+    private string _name = string.Empty;
+    private string _innerHtml = string.Empty;
+    private byte _order;
+    private bool _isActive;
+    private string? _errorMessage;
+
+    private async Task SaveAsync()
+    {
+        try
+        {
+            SocialButtons created = new();
+            await Task.Run(() =>
+            {
+                created = new SocialButtons
+                {
+                    Name = _name,
+                    InnerHtml = _innerHtml,
+                    Order = _order,
+                    IsActive = _isActive,
+                    CreateDate = DateTime.Now
+                };
+                new ManagerRepository().SocialButtonsRepository.Save(created);
+            });
+            Nav.NavigateTo($"/blazor-admin/social-buttons/{created.Id}");
+        }
+        catch (Exception ex)
+        {
+            _errorMessage = $"Save failed: {ex.Message}";
+        }
+    }
+}

@@ -1,0 +1,83 @@
+@inherits LayoutComponentBase
+@inject NavigationManager Nav
+
+<div class="page">
+    <div class="top">
+        <div class="logo">
+            <a href="/blazor-admin/dashboard">
+                <img src="/Areas/Admin/Content/images/logo.png" alt="audiophilosophie" />
+            </a>
+        </div>
+
+        <AuthorizeView>
+            <Authorized>
+                <nav>
+                    <ul class="t-menu">
+                        <li class="t-menu-item">
+                            <a href="/blazor-admin/users/profile" class="t-menu-item-link">
+                                <span>@context.User.Identity?.Name</span>
+                            </a>
+                        </li>
+                        <li class="t-menu-item-separator">|</li>
+                        <li class="t-menu-item">
+                            <a href="/Admin/Users/LogOff" class="t-menu-item-link">Exit</a>
+                        </li>
+                    </ul>
+                </nav>
+            </Authorized>
+        </AuthorizeView>
+
+        <NavMenu />
+
+        <nav>
+            <ul class="r-menu">
+                <li class="r-menu-item">
+                    <a href="/blazor-admin/dashboard" class="r-menu-item-link-settings"></a>
+                </li>
+                <li class="r-menu-item">
+                    <a href="/blazor-admin/users" class="r-menu-item-link-user-settings"></a>
+                </li>
+            </ul>
+        </nav>
+    </div>
+
+    @if (_message != null)
+    {
+        <div class="message-content">
+            <div class="@(_isError ? "message error" : "message success")">
+                @_message
+            </div>
+        </div>
+    }
+
+    <div class="clear"></div>
+
+    <div class="content">
+        @Body
+        <div class="clear"></div>
+    </div>
+</div>
+
+<div class="bottom">
+    <p class="support">Kontakt Unterstützung: <a href="mailto:support@audiophilosophie.com" class="email-support">E-mail</a> | +49</p>
+    <p class="copyright">© Alle Rechte vorbehalten 2004-@DateTime.Now.Year Audiophilosophie®</p>
+</div>
+
+@code {
+    private string? _message;
+    private bool _isError;
+
+    /// <summary>Displays a transient feedback message at the top of the layout.</summary>
+    public void ShowMessage(string message, bool isError = false)
+    {
+        _message = message;
+        _isError = isError;
+        StateHasChanged();
+    }
+
+    public void ClearMessage()
+    {
+        _message = null;
+        StateHasChanged();
+    }
+}

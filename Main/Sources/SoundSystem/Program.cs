@@ -7,10 +7,12 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Components.Authorization;
 using Persistent;
 using Persistent.Contenxt;
 using SoundSystem.Controllers;
 using SoundSystem.Infrastructure;
+using SoundSystem.BlazorAdmin.Auth;
 using BizicoSoft.Solution.Web.Cookie;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -29,6 +31,14 @@ builder.Services.AddMemoryCache();
 // Add Entity Framework
 builder.Services.AddDbContext<SoundSystemDbContext>(options =>
     options.UseMySQL(builder.Configuration.GetConnectionString("DefaultConnection")));
+
+// Add Blazor Server support for the admin area
+builder.Services.AddRazorComponents()
+    .AddInteractiveServerComponents();
+builder.Services.AddCascadingAuthenticationState();
+builder.Services.AddScoped<AdminAuthStateProvider>();
+builder.Services.AddScoped<AuthenticationStateProvider>(sp =>
+    sp.GetRequiredService<AdminAuthStateProvider>());
 
 // Add session support
 builder.Services.AddSession(options =>
@@ -104,7 +114,41 @@ app.UseRouting();
 app.UseAuthentication();
 app.UseAuthorization();
 
+app.UseAntiforgery();
+
 app.UseSession();
+
+// Redirect legacy /Admin/* routes to their Blazor equivalents
+app.Use(async (context, next) =>
+{
+    var path = context.Request.Path.Value ?? string.Empty;
+    string? redirect = null;
+
+    if (path.StartsWith("/Admin/Home/Dashboard", StringComparison.OrdinalIgnoreCase))
+        redirect = "/blazor-admin/dashboard";
+    else if (path.StartsWith("/Admin/Html", StringComparison.OrdinalIgnoreCase))
+        redirect = "/blazor-admin/html";
+    else if (path.StartsWith("/Admin/Category", StringComparison.OrdinalIgnoreCase))
+        redirect = "/blazor-admin/categories";
+    else if (path.StartsWith("/Admin/Articles", StringComparison.OrdinalIgnoreCase) ||
+             path.StartsWith("/Admin/Items", StringComparison.OrdinalIgnoreCase))
+        redirect = "/blazor-admin/sections";
+    else if (path.StartsWith("/Admin/SocialButtons", StringComparison.OrdinalIgnoreCase))
+        redirect = "/blazor-admin/social-buttons";
+    else if (path.StartsWith("/Admin/FileManager", StringComparison.OrdinalIgnoreCase))
+        redirect = "/blazor-admin/file-manager";
+    else if (path.StartsWith("/Admin/Features", StringComparison.OrdinalIgnoreCase))
+        redirect = "/blazor-admin/features";
+    else if (path.StartsWith("/Admin/HomeServiceButtons", StringComparison.OrdinalIgnoreCase))
+        redirect = "/blazor-admin/home-service-buttons";
+
+    if (redirect != null)
+    {
+        context.Response.Redirect(redirect, permanent: false);
+        return;
+    }
+    await next();
+});
 
 app.MapControllerRoute(
     name: "areas",
@@ -130,5 +174,9 @@ app.MapControllerRoute(
     pattern: "{controller=Home}/{action=Index}/{id?}");
 
 app.MapControllers();
+
+// Blazor Server for the new admin area – must come after MVC routes
+app.MapRazorComponents<SoundSystem.BlazorAdmin.App>()
+    .AddInteractiveServerRenderMode();
 
 app.Run();

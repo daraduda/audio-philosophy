@@ -37,6 +37,8 @@ namespace Persistent.Contenxt
 
         public DbSet<HtmlContentsTranslations> HtmlContentsTranslation { get; set; }
 
+        public DbSet<HomeServiceButtons> HomeServiceButtons { get; set; }
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             // Explicit table name mappings (EF Core does not pluralize by default)

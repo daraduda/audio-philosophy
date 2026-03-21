@@ -1,0 +1,75 @@
+@page "/blazor-admin/file-manager/{DirName}/{FileName}"
+@attribute [Authorize]
+@using SoundSystem.Areas.Admin.Controllers.Utils
+@inject NavigationManager Nav
+@inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment Env
+
+<PageTitle>@FileName – Admin</PageTitle>
+
+<div class="command-conetnt">
+    <a class="btn" href="/blazor-admin/file-manager/@Uri.EscapeDataString(DirName)">Back to Files</a>
+    <button class="btn" @onclick="DeleteAsync">Delete</button>
+</div>
+
+<div class="title">@FileName</div>
+<div class="clear"></div>
+
+@if (_error != null)
+{
+    <div class="message error">@_error</div>
+}
+
+@if (_fileInfo != null)
+{
+    <div class="mleft20 mtop20">
+        <img src="/Content/Uploads/@DirName/@FileName" alt="@FileName" style="max-width:600px;max-height:500px;" />
+    </div>
+    <div class="mleft20 mtop10">
+        <table class="fArial f12">
+            <tr><td class="Cell_125"><strong>File Name</strong></td><td>@_fileInfo.Name</td></tr>
+            <tr><td class="Cell_125"><strong>Size</strong></td><td>@_fileInfo.Length bytes</td></tr>
+            <tr><td class="Cell_125"><strong>Created</strong></td><td>@_fileInfo.CreationTime</td></tr>
+            <tr>
+                <td class="Cell_125"><strong>URL</strong></td>
+                <td><a href="/Content/Uploads/@DirName/@FileName" target="_blank" class="linkColor">/Content/Uploads/@DirName/@FileName</a></td>
+            </tr>
+        </table>
+    </div>
+}
+
+@code {
+    [Parameter] public string DirName { get; set; } = string.Empty;
+    [Parameter] public string FileName { get; set; } = string.Empty;
+
+    private FileInfo? _fileInfo;
+    private string? _error;
+
+    protected override void OnParametersSet()
+    {
+        if (DirName.Contains("..") || FileName.Contains("..") ||
+            Path.IsPathRooted(DirName) || Path.IsPathRooted(FileName))
+        {
+            _error = "Invalid path.";
+            return;
+        }
+        var fullPath = Path.Combine(
+            Env.ContentRootPath,
+            "Content", "Uploads", DirName, FileName);
+        _fileInfo = FileTransfer.GetFileInfo(fullPath);
+    }
+
+    private async Task DeleteAsync()
+    {
+        if (_fileInfo == null) return;
+        var uploadRoot = Path.GetFullPath(Path.Combine(
+            Env.ContentRootPath, "Content", "Uploads"));
+        var target = Path.GetFullPath(_fileInfo.FullName);
+        if (!target.StartsWith(uploadRoot, StringComparison.OrdinalIgnoreCase))
+        {
+            _error = "Access denied.";
+            return;
+        }
+        await Task.Run(() => FileTransfer.DeleteFile(_fileInfo.FullName));
+        Nav.NavigateTo($"/blazor-admin/file-manager/{Uri.EscapeDataString(DirName)}");
+    }
+}

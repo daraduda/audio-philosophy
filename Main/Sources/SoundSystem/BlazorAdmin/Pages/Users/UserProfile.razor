@@ -1,0 +1,45 @@
+@page "/blazor-admin/users/profile"
+@attribute [Authorize]
+@using Persistent.Managers
+@inject AuthenticationStateProvider AuthState
+
+<PageTitle>Profile – Admin</PageTitle>
+
+<div class="title">My Profile</div>
+<div class="clear"></div>
+
+@if (_user != null)
+{
+    <div id="data-content" class="mtop20">
+        <div class="top-10">
+            <span class="fBold">Id:</span> @_user.Id
+        </div>
+        <div class="top-10">
+            <span class="fBold">Login:</span> @_user.Login
+        </div>
+        <div class="top-10">
+            <span class="fBold">Created:</span> @_user.CreateDate
+        </div>
+        <div class="top-10">
+            <a href="/blazor-admin/users/edit/@_user.Id" class="btn">Change Password</a>
+        </div>
+    </div>
+}
+
+@code {
+    private Users? _user;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var state = await AuthState.GetAuthenticationStateAsync();
+        var idStr = state.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+        if (int.TryParse(idStr, out int userId))
+        {
+            _user = await Task.Run(() =>
+            {
+                try { return new ManagerRepository().UsersRepository.GetUser(userId); }
+                catch { return null; }
+            });
+        }
+    }
+}

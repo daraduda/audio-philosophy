@@ -1,0 +1,158 @@
+@page "/blazor-admin/home-service-buttons/edit/{Id:int}"
+@attribute [Authorize]
+@inject NavigationManager Nav
+@inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment Env
+
+<PageTitle>Edit Home Service Button – Admin</PageTitle>
+
+<div class="command-conetnt">
+    <a class="btn" href="/blazor-admin/home-service-buttons/@Id">Back</a>
+</div>
+
+<div class="title">Edit Home Service Button</div>
+<div class="clear"></div>
+
+@if (_notFound)
+{
+    <div class="message error">Button not found.</div>
+}
+else
+{
+    @if (_error != null)
+    {
+        <div class="message error">@_error</div>
+    }
+
+    <div id="data-content">
+        <div class="top-10">
+            <div class="left fBold">Order:</div><br />
+            <input type="number" class="globalInput" @bind="_order" />
+        </div>
+        <div class="top-10">
+            <div class="left fBold">URL Link:</div><br />
+            <input type="text" class="globalInput" @bind="_reference" />
+        </div>
+        <div class="top-10">
+            <div class="left fBold">Name:</div><br />
+            <input type="text" class="globalInput" @bind="_name" />
+        </div>
+        <div class="top-10">
+            <div class="left fBold">Title (Russian):</div><br />
+            <input type="text" class="globalInput" @bind="_titleRu" />
+        </div>
+        <div class="top-10">
+            <div class="left fBold">Title (English):</div><br />
+            <input type="text" class="globalInput" @bind="_titleEn" />
+        </div>
+        <div class="top-10">
+            <div class="left fBold">Image:</div><br />
+            @if (!string.IsNullOrEmpty(_currentFileName))
+            {
+                <img src="/Content/Uploads/homeservicebuttons/@_currentFileName"
+                     alt="@_name" style="max-width:150px;margin-bottom:6px;" />
+            }
+            <InputFile OnChange="e => _imageFile = e.File" class="globalInput" accept="image/*" />
+            <div class="fArial f11">Leave empty to keep existing image</div>
+        </div>
+        <div class="top-10">
+            <div class="left fBold">Image (Hover):</div><br />
+            @if (!string.IsNullOrEmpty(_currentHoverFileName))
+            {
+                <img src="/Content/Uploads/homeservicebuttons/@_currentHoverFileName"
+                     alt="@_name hover" style="max-width:150px;margin-bottom:6px;" />
+            }
+            <InputFile OnChange="e => _hoverFile = e.File" class="globalInput" accept="image/*" />
+            <div class="fArial f11">Leave empty to keep existing image</div>
+        </div>
+
+        <button class="btn mtop10" @onclick="SaveAsync" disabled="@_saving">
+            @(_saving ? "Saving..." : "Save")
+        </button>
+    </div>
+}
+
+@code {
+    [Parameter] public int Id { get; set; }
+
+    private HomeServiceButtons? _button;
+    private int _order;
+    private string _reference = string.Empty;
+    private string _name = string.Empty;
+    private string _titleRu = string.Empty;
+    private string _titleEn = string.Empty;
+    private string _currentFileName = string.Empty;
+    private string _currentHoverFileName = string.Empty;
+    private IBrowserFile? _imageFile;
+    private IBrowserFile? _hoverFile;
+    private bool _saving;
+    private bool _notFound;
+    private string? _error;
+
+    protected override void OnParametersSet()
+    {
+        _button = new Persistent.Managers.ManagerRepository()
+            .HomeServiceButtonsRepository.GetHomeServiceButton(Id);
+        if (_button == null) { _notFound = true; return; }
+
+        _order = _button.Order;
+        _reference = _button.Reference ?? string.Empty;
+        _name = _button.Name ?? string.Empty;
+        _titleRu = _button.Title_ru ?? string.Empty;
+        _titleEn = _button.Title_en ?? string.Empty;
+        _currentFileName = _button.FileName ?? string.Empty;
+        _currentHoverFileName = _button.HoverFileName ?? string.Empty;
+    }
+
+    private async Task SaveAsync()
+    {
+        if (_button == null) return;
+        if (string.IsNullOrWhiteSpace(_name))
+        {
+            _error = "Name is required.";
+            return;
+        }
+
+        _saving = true;
+        _error = null;
+
+        try
+        {
+            var uploadDir = Path.Combine(Env.ContentRootPath, "Content", "Uploads", "homeservicebuttons");
+            Directory.CreateDirectory(uploadDir);
+
+            if (_imageFile != null)
+                _currentFileName = await SaveFileAsync(_imageFile, uploadDir);
+
+            if (_hoverFile != null)
+                _currentHoverFileName = await SaveFileAsync(_hoverFile, uploadDir);
+
+            _button.Order = _order;
+            _button.Reference = _reference;
+            _button.Name = _name;
+            _button.Title_ru = _titleRu;
+            _button.Title_en = _titleEn;
+            _button.FileName = _currentFileName;
+            _button.HoverFileName = _currentHoverFileName;
+
+            new Persistent.Managers.ManagerRepository()
+                .HomeServiceButtonsRepository.Save(_button);
+
+            Nav.NavigateTo($"/blazor-admin/home-service-buttons/{Id}");
+        }
+        catch (Exception ex)
+        {
+            _error = $"Could not save: {ex.Message}";
+            _saving = false;
+        }
+    }
+
+    private async Task<string> SaveFileAsync(IBrowserFile file, string dir)
+    {
+        var safeName = Path.GetFileName(file.Name);
+        var dest = Path.Combine(dir, safeName);
+        await using var fs = File.Create(dest);
+        await using var stream = file.OpenReadStream(maxAllowedSize: 10 * 1024 * 1024);
+        await stream.CopyToAsync(fs);
+        return safeName;
+    }
+}

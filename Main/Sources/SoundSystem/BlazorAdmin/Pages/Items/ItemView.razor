@@ -1,0 +1,125 @@
+@page "/blazor-admin/items/view/{Id:int}"
+@attribute [Authorize]
+@using Persistent.Managers
+@inject NavigationManager Nav
+
+<PageTitle>Product – Admin</PageTitle>
+
+@if (_loading)
+{
+    <p>Loading…</p>
+}
+else if (_item != null)
+{
+    <div class="command-conetnt">
+        <a href="/blazor-admin/items/@_item.Category?.Id/add" class="btn">Add</a>
+        <a href="/blazor-admin/items/edit/@_item.Id" class="btn">Edit</a>
+        <button class="btn" @onclick="DeleteAsync">Delete</button>
+        <a href="/blazor-admin/items/@_item.Category?.Id" class="btn">List</a>
+    </div>
+
+    <div class="title">@_item.Name</div>
+    <div class="clear"></div>
+
+    <div id="top-content">
+        <div class="left left-content">
+            <div class="left fBold f14">Id:&nbsp;</div>
+            <div class="left f14">@_item.Id</div>
+            <div class="clear"></div>
+        </div>
+        <div class="left right-content">
+            <div class="left fBold f14">Created:&nbsp;</div>
+            <div class="left f14">@_item.CreateDate</div>
+            <div class="clear"></div>
+        </div>
+        <div class="clear">&nbsp;</div>
+    </div>
+
+    <div id="data-content">
+        <div class="top-10">
+            <div class="fBold">Description:</div>
+            <div class="fArial f12">@((MarkupString)(_item.Description ?? ""))</div>
+        </div>
+        <div class="top-10">
+            <div class="fBold">Technology Description:</div>
+            <div class="fArial f12">@((MarkupString)(_item.TechnologyDescription ?? ""))</div>
+        </div>
+
+        @if (_item.Photos?.Count > 0)
+        {
+            <div class="top-10">
+                <div class="fBold">Photos:</div>
+                <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px;">
+                    @foreach (var photo in _item.Photos)
+                    {
+                        <div style="text-align:center;">
+                            <img src="@photo.FileName.Replace('\\', '/')" style="max-height:80px;max-width:120px;" alt="@photo.Description" />
+                            @if (photo.IsMain)
+                            {
+                                <div class="f12 fBold">[Main]</div>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+
+        @if (_item.Features?.Count > 0)
+        {
+            <div class="top-10">
+                <div class="fBold">Features:</div>
+                <table class="fArial f12" style="margin-top:6px;">
+                    <thead>
+                        <tr>
+                            <th class="Cell_155">Name</th>
+                            <th class="Cell_155">Value</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var f in _item.Features)
+                        {
+                            <tr>
+                                <td>@f.Name</td>
+                                <td>@f.Value</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+}
+
+@if (_errorMessage != null)
+{
+    <div class="message error">@_errorMessage</div>
+}
+
+@code {
+    [Parameter] public int Id { get; set; }
+
+    private bool _loading = true;
+    private Items? _item;
+    private string? _errorMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _item = await Task.Run(() => new ManagerRepository().ItemsRepository.GetItems(Id));
+        _loading = false;
+    }
+
+    private async Task DeleteAsync()
+    {
+        if (_item == null) return;
+        try
+        {
+            int catId = _item.Category?.Id ?? 0;
+            await Task.Run(() => new ManagerRepository().ItemsRepository.Remove(_item.Id));
+            Nav.NavigateTo($"/blazor-admin/items/{catId}");
+        }
+        catch (Exception ex)
+        {
+            _errorMessage = $"Delete failed: {ex.Message}";
+        }
+    }
+}

@@ -23,5 +23,7 @@ namespace Persistent.Managers
 		ISocialBarsRepository SocialBarsRepository { get; }
 
 		ISocialButtonsRepository SocialButtonsRepository { get; }
+
+		IHomeServiceButtonsRepository HomeServiceButtonsRepository { get; }
 	}
 }

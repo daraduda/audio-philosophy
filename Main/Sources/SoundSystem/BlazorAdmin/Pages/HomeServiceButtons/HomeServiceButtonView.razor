@@ -1,0 +1,101 @@
+@page "/blazor-admin/home-service-buttons/{Id:int}"
+@attribute [Authorize]
+@inject NavigationManager Nav
+
+<PageTitle>Home Service Button – Admin</PageTitle>
+
+@if (_button == null)
+{
+    <div class="mleft20 mtop10">Button not found.</div>
+}
+else
+{
+    <div class="command-conetnt">
+        <a class="btn" href="/blazor-admin/home-service-buttons/edit/@_button.Id">Edit</a>
+        <button class="btn" @onclick="DeleteAsync">Delete</button>
+        <a class="btn" href="/blazor-admin/home-service-buttons">Back</a>
+    </div>
+
+    <div class="title">@_button.Name</div>
+    <div class="clear"></div>
+
+    @if (_error != null)
+    {
+        <div class="message error">@_error</div>
+    }
+
+    <div id="top-content">
+        <div class="left left-content">
+            <div><div class="left fBold f14">Id:&nbsp;</div><div class="left f14">@_button.Id</div><div class="clear"></div></div>
+        </div>
+        <div class="left left-content">
+            <div><div class="left fBold f14">Created:&nbsp;</div><div class="left f14">@_button.CreateDate</div><div class="clear"></div></div>
+        </div>
+        <div class="clear"></div>
+    </div>
+
+    <div id="data-content">
+        <div class="top-10">
+            <div class="left fBold">Order:</div><br />
+            <div class="fArial f12">@_button.Order</div>
+        </div>
+        <div class="top-10">
+            <div class="left fBold">URL Link:</div><br />
+            <div class="fArial f12">@_button.Reference</div>
+        </div>
+        <div class="top-10">
+            <div class="left fBold">Name:</div><br />
+            <div class="fArial f12">@_button.Name</div>
+        </div>
+        <div class="top-10">
+            <div class="left fBold">Title (Russian):</div><br />
+            <div class="fArial f12">@_button.Title_ru</div>
+        </div>
+        <div class="top-10">
+            <div class="left fBold">Title (English):</div><br />
+            <div class="fArial f12">@_button.Title_en</div>
+        </div>
+        <div class="top-10">
+            <div class="left fBold">Image:</div><br />
+            @if (!string.IsNullOrEmpty(_button.FileName))
+            {
+                <img src="/Content/Uploads/homeservicebuttons/@_button.FileName" alt="@_button.Name" style="max-width:300px;" />
+            }
+        </div>
+        <div class="top-10">
+            <div class="left fBold">Image (Hover):</div><br />
+            @if (!string.IsNullOrEmpty(_button.HoverFileName))
+            {
+                <img src="/Content/Uploads/homeservicebuttons/@_button.HoverFileName" alt="@_button.Name hover" style="max-width:300px;" />
+            }
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public int Id { get; set; }
+
+    private HomeServiceButtons? _button;
+    private string? _error;
+
+    protected override void OnParametersSet()
+    {
+        _button = new Persistent.Managers.ManagerRepository()
+            .HomeServiceButtonsRepository.GetHomeServiceButton(Id);
+    }
+
+    private void DeleteAsync()
+    {
+        if (_button == null) return;
+        try
+        {
+            new Persistent.Managers.ManagerRepository()
+                .HomeServiceButtonsRepository.Remove(_button.Id);
+            Nav.NavigateTo("/blazor-admin/home-service-buttons");
+        }
+        catch
+        {
+            _error = "Could not delete button.";
+        }
+    }
+}

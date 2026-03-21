@@ -1,0 +1,94 @@
+@page "/blazor-admin/file-manager/{DirName}"
+@attribute [Authorize]
+@using SoundSystem.Areas.Admin.Controllers.Utils
+@inject NavigationManager Nav
+@inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment Env
+
+<PageTitle>Files – @DirName – Admin</PageTitle>
+
+<div class="command-conetnt">
+    <a class="btn" href="/blazor-admin/file-manager/@Uri.EscapeDataString(DirName)/upload">Upload Files</a>
+    <a class="btn" href="/blazor-admin/file-manager">Back to Directories</a>
+</div>
+
+<div class="title">Files in @DirName</div>
+<div class="clear"></div>
+
+@if (_error != null)
+{
+    <div class="message error">@_error</div>
+}
+
+<div id="tableContent">
+    <table class="fArial f12" id="tableInner">
+        <thead>
+            <tr>
+                <th class="Cell_125">File Name</th>
+                <th class="Cell_200">URL</th>
+                <th class="Cell_50">Size (bytes)</th>
+                <th class="Cell_50">Created</th>
+                <th class="Cell_80">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var f in _files)
+            {
+                <tr>
+                    <td class="Cell_125">
+                        <a class="linkColor" href="/blazor-admin/file-manager/@Uri.EscapeDataString(DirName)/@Uri.EscapeDataString(f.Name)">@f.Name</a>
+                    </td>
+                    <td class="Cell_200">
+                        <a href="/Content/Uploads/@DirName/@f.Name" target="_blank" class="linkColor">/Content/Uploads/@DirName/@f.Name</a>
+                    </td>
+                    <td class="Cell_50">@f.Length</td>
+                    <td class="Cell_50">@f.CreationTime.ToShortDateString()</td>
+                    <td class="Cell_80">
+                        <button class="btn" @onclick="() => DeleteFileAsync(f.FullName)">Delete</button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@code {
+    [Parameter] public string DirName { get; set; } = string.Empty;
+
+    private FileInfo[] _files = Array.Empty<FileInfo>();
+    private string? _error;
+
+    protected override void OnParametersSet()
+    {
+        LoadFiles();
+    }
+
+    private void LoadFiles()
+    {
+        // Validate DirName to prevent path traversal
+        if (string.IsNullOrWhiteSpace(DirName) || DirName.Contains("..") || Path.IsPathRooted(DirName))
+        {
+            _error = "Invalid directory.";
+            return;
+        }
+        var dir = FileTransfer.GetDirectoryInfo(
+            Path.Combine(Env.ContentRootPath,
+                "Content", "Uploads", DirName));
+        _files = dir.Exists ? dir.GetFiles() : Array.Empty<FileInfo>();
+    }
+
+    private async Task DeleteFileAsync(string fullPath)
+    {
+        // Safety: path must stay inside the upload root
+        var uploadRoot = Path.GetFullPath(Path.Combine(
+            Env.ContentRootPath, "Content", "Uploads"));
+        var target = Path.GetFullPath(fullPath);
+        if (!target.StartsWith(uploadRoot, StringComparison.OrdinalIgnoreCase))
+        {
+            _error = "Access denied.";
+            return;
+        }
+        await Task.Run(() => FileTransfer.DeleteFile(fullPath));
+        _error = null;
+        LoadFiles();
+    }
+}

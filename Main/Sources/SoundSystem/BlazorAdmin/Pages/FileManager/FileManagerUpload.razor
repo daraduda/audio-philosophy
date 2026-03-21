@@ -1,0 +1,78 @@
+@page "/blazor-admin/file-manager/{DirName}/upload"
+@attribute [Authorize]
+@using SoundSystem.Areas.Admin.Controllers.Utils
+@inject NavigationManager Nav
+@inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment Env
+
+<PageTitle>Upload Files – @DirName – Admin</PageTitle>
+
+<div class="command-conetnt">
+    <a class="btn" href="/blazor-admin/file-manager/@Uri.EscapeDataString(DirName)">Cancel</a>
+</div>
+
+<div class="title">Upload files to @DirName</div>
+<div class="clear"></div>
+
+@if (_error != null)
+{
+    <div class="message error">@_error</div>
+}
+
+<div class="mleft20 mtop20">
+    <label class="globalLabel">Select files</label>
+    <InputFile OnChange="OnFilesSelected" multiple class="globalInput" />
+    <button class="btn mtop10" @onclick="UploadAsync" disabled="@(_files.Count == 0 || _uploading)">
+        @(_uploading ? "Uploading..." : "Upload")
+    </button>
+</div>
+
+@code {
+    [Parameter] public string DirName { get; set; } = string.Empty;
+
+    private List<IBrowserFile> _files = new();
+    private bool _uploading;
+    private string? _error;
+
+    private void OnFilesSelected(InputFileChangeEventArgs e)
+    {
+        _files = e.GetMultipleFiles(50).ToList();
+    }
+
+    private async Task UploadAsync()
+    {
+        if (DirName.Contains("..") || Path.IsPathRooted(DirName))
+        {
+            _error = "Invalid directory.";
+            return;
+        }
+
+        _uploading = true;
+        _error = null;
+
+        var uploadDir = Path.Combine(
+            Env.ContentRootPath,
+            "Content", "Uploads", DirName);
+        Directory.CreateDirectory(uploadDir);
+
+        try
+        {
+            foreach (var file in _files)
+            {
+                // Sanitize filename: strip any directory components
+                var safeName = Path.GetFileName(file.Name);
+                if (string.IsNullOrWhiteSpace(safeName)) continue;
+
+                var dest = Path.Combine(uploadDir, safeName);
+                await using var fs = File.Create(dest);
+                await using var stream = file.OpenReadStream(maxAllowedSize: 50 * 1024 * 1024);
+                await stream.CopyToAsync(fs);
+            }
+            Nav.NavigateTo($"/blazor-admin/file-manager/{Uri.EscapeDataString(DirName)}");
+        }
+        catch (Exception ex)
+        {
+            _error = $"Upload failed: {ex.Message}";
+            _uploading = false;
+        }
+    }
+}

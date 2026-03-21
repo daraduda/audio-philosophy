@@ -1,0 +1,93 @@
+@page "/blazor-admin/social-buttons/edit/{Id:int}"
+@attribute [Authorize]
+@using Persistent.Managers
+@inject NavigationManager Nav
+
+<PageTitle>Edit Social Button – Admin</PageTitle>
+
+@if (_loading)
+{
+    <p>Loading…</p>
+}
+else if (_item != null)
+{
+    <div class="command-conetnt">
+        <button class="btn" @onclick="SaveAsync">Save</button>
+        <a href="/blazor-admin/social-buttons/@_item.Id" class="btn">Cancel</a>
+    </div>
+
+    <div class="title">Social Buttons</div>
+    <div class="clear"></div>
+
+    <div id="data-content">
+        <div class="top-10">
+            <div class="fBold">Name:</div>
+            <input type="text" class="globalInput" @bind="_name" />
+        </div>
+        <div class="top-10">
+            <div class="fBold">Inner Html:</div>
+            <textarea class="globalInput" @bind="_innerHtml" rows="4"></textarea>
+        </div>
+        <div class="top-10">
+            <div class="fBold">Order:</div>
+            <input type="number" class="globalInput" style="width:80px;" @bind="_order" min="0" />
+        </div>
+        <div class="top-10">
+            <label><input type="checkbox" @bind="_isActive" /> Active</label>
+        </div>
+    </div>
+}
+
+@if (_errorMessage != null)
+{
+    <div class="message error">@_errorMessage</div>
+}
+
+@code {
+    [Parameter] public int Id { get; set; }
+
+    private bool _loading = true;
+    private SocialButtons? _item;
+    private string _name = string.Empty;
+    private string _innerHtml = string.Empty;
+    private byte _order;
+    private bool _isActive;
+    private string? _errorMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _item = await Task.Run(() => new ManagerRepository().SocialButtonsRepository.GetSocialButton(Id));
+        if (_item != null)
+        {
+            _name = _item.Name ?? string.Empty;
+            _innerHtml = _item.InnerHtml ?? string.Empty;
+            _order = _item.Order;
+            _isActive = _item.IsActive;
+        }
+        _loading = false;
+    }
+
+    private async Task SaveAsync()
+    {
+        if (_item == null) return;
+        try
+        {
+            int capturedId = _item.Id;
+            await Task.Run(() =>
+            {
+                var repo = new ManagerRepository();
+                var fresh = repo.SocialButtonsRepository.GetSocialButton(capturedId);
+                fresh.Name = _name;
+                fresh.InnerHtml = _innerHtml;
+                fresh.Order = _order;
+                fresh.IsActive = _isActive;
+                repo.SocialButtonsRepository.Save(fresh);
+            });
+            Nav.NavigateTo($"/blazor-admin/social-buttons/{_item.Id}");
+        }
+        catch (Exception ex)
+        {
+            _errorMessage = $"Save failed: {ex.Message}";
+        }
+    }
+}
