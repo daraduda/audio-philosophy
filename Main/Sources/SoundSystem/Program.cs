@@ -52,9 +52,9 @@ builder.Services.AddSession(options =>
 builder.Services.AddAuthentication("CookieAuthentication")
     .AddCookie("CookieAuthentication", options =>
     {
-        options.LoginPath = "/Admin/Users/LogOn";
-        options.LogoutPath = "/Admin/Users/LogOff";
-        options.AccessDeniedPath = "/Admin/Users/AccessDenied";
+        options.LoginPath = "/blazor-admin/login";
+        options.LogoutPath = "/blazor-admin/logoff";
+        options.AccessDeniedPath = "/blazor-admin/login";
     });
 
 // Add logging
@@ -117,42 +117,6 @@ app.UseAuthorization();
 app.UseAntiforgery();
 
 app.UseSession();
-
-// Redirect legacy /Admin/* routes to their Blazor equivalents
-app.Use(async (context, next) =>
-{
-    var path = context.Request.Path.Value ?? string.Empty;
-    string? redirect = null;
-
-    if (path.StartsWith("/Admin/Home/Dashboard", StringComparison.OrdinalIgnoreCase))
-        redirect = "/blazor-admin/dashboard";
-    else if (path.StartsWith("/Admin/Html", StringComparison.OrdinalIgnoreCase))
-        redirect = "/blazor-admin/html";
-    else if (path.StartsWith("/Admin/Category", StringComparison.OrdinalIgnoreCase))
-        redirect = "/blazor-admin/categories";
-    else if (path.StartsWith("/Admin/Articles", StringComparison.OrdinalIgnoreCase) ||
-             path.StartsWith("/Admin/Items", StringComparison.OrdinalIgnoreCase))
-        redirect = "/blazor-admin/sections";
-    else if (path.StartsWith("/Admin/SocialButtons", StringComparison.OrdinalIgnoreCase))
-        redirect = "/blazor-admin/social-buttons";
-    else if (path.StartsWith("/Admin/FileManager", StringComparison.OrdinalIgnoreCase))
-        redirect = "/blazor-admin/file-manager";
-    else if (path.StartsWith("/Admin/Features", StringComparison.OrdinalIgnoreCase))
-        redirect = "/blazor-admin/features";
-    else if (path.StartsWith("/Admin/HomeServiceButtons", StringComparison.OrdinalIgnoreCase))
-        redirect = "/blazor-admin/home-service-buttons";
-    else if (path.StartsWith("/Admin/SocialBar", StringComparison.OrdinalIgnoreCase))
-        redirect = "/blazor-admin/social-bars";
-    else if (path.StartsWith("/Admin/SocialBar", StringComparison.OrdinalIgnoreCase))
-        redirect = "/blazor-admin/social-bars";
-
-    if (redirect != null)
-    {
-        context.Response.Redirect(redirect, permanent: false);
-        return;
-    }
-    await next();
-});
 
 app.MapControllerRoute(
     name: "areas",

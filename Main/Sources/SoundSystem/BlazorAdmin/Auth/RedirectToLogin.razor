@@ -3,7 +3,6 @@
 @code {
     protected override void OnInitialized()
     {
-        // Force a full-page load so the MVC login page can set the auth cookie properly.
-        Nav.NavigateTo("/Admin/Users/LogOn", forceLoad: true);
+        Nav.NavigateTo("/blazor-admin/login", forceLoad: true);
     }
 }

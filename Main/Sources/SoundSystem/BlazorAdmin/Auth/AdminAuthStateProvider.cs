@@ -2,7 +2,7 @@ using System.Security.Claims;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Http;
 using Persistent.Managers;
-using SoundSystem.Areas.Admin.Common;
+using SoundSystem.Infrastructure.Admin;
 
 namespace SoundSystem.BlazorAdmin.Auth;
 
@@ -52,7 +52,7 @@ public class AdminAuthStateProvider : AuthenticationStateProvider
         if (ctx == null)
             return Task.FromResult(Anonymous());
 
-        var cookieVal = ctx.Request.Cookies[Constants.MembershipCookieName];
+        var cookieVal = ctx.Request.Cookies[AdminConstants.MembershipCookieName];
         if (string.IsNullOrEmpty(cookieVal) || !int.TryParse(cookieVal, out int userId))
             return Task.FromResult(Anonymous());
 
