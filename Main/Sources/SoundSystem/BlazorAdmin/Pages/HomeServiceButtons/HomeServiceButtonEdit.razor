@@ -12,6 +12,8 @@
 <div class="title">Edit Home Service Button</div>
 <div class="clear"></div>
 
+<AdminBreadcrumb Items="@(new[] { new AdminBreadcrumb.BreadcrumbItem("Home", "/blazor-admin/dashboard"), new AdminBreadcrumb.BreadcrumbItem("Home Service Buttons", "/blazor-admin/home-service-buttons"), new AdminBreadcrumb.BreadcrumbItem("Edit") })" />
+
 @if (_notFound)
 {
     <div class="message error">Button not found.</div>

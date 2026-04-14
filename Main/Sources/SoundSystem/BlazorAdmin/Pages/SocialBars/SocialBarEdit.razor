@@ -23,6 +23,8 @@ else
     <div class="title">Edit Social Bar</div>
     <div class="clear"></div>
 
+    <AdminBreadcrumb Items="@(new[] { new AdminBreadcrumb.BreadcrumbItem("Home", "/blazor-admin/dashboard"), new AdminBreadcrumb.BreadcrumbItem("Social Bars", "/blazor-admin/social-bars"), new AdminBreadcrumb.BreadcrumbItem("Edit") })" />
+
     @if (_error != null)
     {
         <div class="message error">@_error</div>

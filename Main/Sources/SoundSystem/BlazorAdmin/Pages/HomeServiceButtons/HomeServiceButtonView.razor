@@ -19,6 +19,8 @@ else
     <div class="title">@_button.Name</div>
     <div class="clear"></div>
 
+    <AdminBreadcrumb Items="@(new[] { new AdminBreadcrumb.BreadcrumbItem("Home", "/blazor-admin/dashboard"), new AdminBreadcrumb.BreadcrumbItem("Home Service Buttons", "/blazor-admin/home-service-buttons"), new AdminBreadcrumb.BreadcrumbItem(_button.Name) })" />
+
     @if (_error != null)
     {
         <div class="message error">@_error</div>

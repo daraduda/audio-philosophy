@@ -12,6 +12,8 @@
 <div class="title">Social Buttons</div>
 <div class="clear"></div>
 
+<AdminBreadcrumb Items="@(new[] { new AdminBreadcrumb.BreadcrumbItem("Home", "/blazor-admin/dashboard"), new AdminBreadcrumb.BreadcrumbItem("Social Buttons") })" />
+
 @if (_loading)
 {
     <p>Loading…</p>
@@ -30,9 +32,10 @@ else if (_items != null)
                 </tr>
             </thead>
             <tbody>
+                @{ int _ri = 0; }
                 @foreach (var item in _items)
                 {
-                    <tr>
+                    <tr class="@(_ri++ % 2 == 1 ? "rowColor" : "")">
                         <td>@item.Order</td>
                         <td><a href="/blazor-admin/social-buttons/@item.Id">@item.Name</a></td>
                         <td>@(item.IsActive ? "Active" : "Inactive")</td>

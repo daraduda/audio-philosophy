@@ -20,6 +20,8 @@ else if (_user != null)
     <div class="title">Change Password</div>
     <div class="clear"></div>
 
+    <AdminBreadcrumb Items="@(new[] { new AdminBreadcrumb.BreadcrumbItem("Home", "/blazor-admin/dashboard"), new AdminBreadcrumb.BreadcrumbItem("Users", "/blazor-admin/users"), new AdminBreadcrumb.BreadcrumbItem("Change Password") })" />
+
     <div id="data-content" class="mtop20">
         <div class="top-10">
             <div class="fBold">Login: @_user.Login</div>

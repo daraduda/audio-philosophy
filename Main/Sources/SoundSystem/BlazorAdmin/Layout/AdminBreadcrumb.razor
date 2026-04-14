@@ -1,0 +1,28 @@
+@inject NavigationManager Nav
+
+@if (Items != null && Items.Length > 0)
+{
+    <div id="breadcrumb">
+        <ul>
+            @for (int i = 0; i < Items.Length; i++)
+            {
+                var item = Items[i];
+                bool isLast = i == Items.Length - 1;
+                if (isLast || string.IsNullOrEmpty(item.Url))
+                {
+                    <li>@item.Title</li>
+                }
+                else
+                {
+                    <li><a href="@item.Url">@item.Title</a></li>
+                }
+            }
+        </ul>
+    </div>
+}
+
+@code {
+    [Parameter] public BreadcrumbItem[]? Items { get; set; }
+
+    public record BreadcrumbItem(string Title, string Url = "");
+}

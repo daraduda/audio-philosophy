@@ -12,6 +12,8 @@
 <div class="title">Html Contents</div>
 <div class="clear"></div>
 
+<AdminBreadcrumb Items="@(new[] { new AdminBreadcrumb.BreadcrumbItem("Home", "/blazor-admin/dashboard"), new AdminBreadcrumb.BreadcrumbItem("Html Contents") })" />
+
 @if (_loading)
 {
     <p>Loading…</p>
@@ -28,9 +30,10 @@ else if (_items != null)
                 </tr>
             </thead>
             <tbody>
+                @{ int _ri = 0; }
                 @foreach (var item in _items)
                 {
-                    <tr>
+                    <tr class="@(_ri++ % 2 == 1 ? "rowColor" : "")">
                         <td class="Cell_155">
                             @(item.Translations.Count > 0 ? item.Translations[0].Name : "")
                         </td>

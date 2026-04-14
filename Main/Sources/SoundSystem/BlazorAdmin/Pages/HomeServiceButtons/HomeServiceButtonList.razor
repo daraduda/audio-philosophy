@@ -10,6 +10,8 @@
 <div class="title">Home Service Buttons</div>
 <div class="clear"></div>
 
+<AdminBreadcrumb Items="@(new[] { new AdminBreadcrumb.BreadcrumbItem("Home", "/blazor-admin/dashboard"), new AdminBreadcrumb.BreadcrumbItem("Home Service Buttons") })" />
+
 @if (_buttons == null)
 {
     <div class="mleft20 mtop10">Loading...</div>
@@ -31,9 +33,10 @@ else
                 </tr>
             </thead>
             <tbody>
+                @{ int _ri = 0; }
                 @foreach (var btn in _buttons)
                 {
-                    <tr>
+                    <tr class="@(_ri++ % 2 == 1 ? "rowColor" : "")">
                         <td class="Cell_125">
                             <a class="linkColor" href="/blazor-admin/home-service-buttons/@btn.Id">@btn.Name</a>
                         </td>

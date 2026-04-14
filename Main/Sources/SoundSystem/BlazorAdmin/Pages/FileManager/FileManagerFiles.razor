@@ -16,6 +16,8 @@
 <div class="title">Files in @DirName</div>
 <div class="clear"></div>
 
+<AdminBreadcrumb Items="@(new[] { new AdminBreadcrumb.BreadcrumbItem("Home", "/blazor-admin/dashboard"), new AdminBreadcrumb.BreadcrumbItem("File Manager", "/blazor-admin/file-manager"), new AdminBreadcrumb.BreadcrumbItem(DirName) })" />
+
 @if (_error != null)
 {
     <div class="message error">@_error</div>

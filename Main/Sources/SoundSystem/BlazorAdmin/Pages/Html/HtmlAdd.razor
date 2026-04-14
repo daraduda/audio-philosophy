@@ -14,6 +14,8 @@
 <div class="title">Html Contents</div>
 <div class="clear"></div>
 
+<AdminBreadcrumb Items="@(new[] { new AdminBreadcrumb.BreadcrumbItem("Home", "/blazor-admin/dashboard"), new AdminBreadcrumb.BreadcrumbItem("Html Contents", "/blazor-admin/html"), new AdminBreadcrumb.BreadcrumbItem("Add") })" />
+
 <EditForm Model="_model" OnValidSubmit="SaveAsync">
     <div id="data-content">
         <div class="top-10">

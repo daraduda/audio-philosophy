@@ -236,3 +236,23 @@ a, a:hover {
 .columns {
     margin-left: 15%;
 }
+
+/* Vertically center nav in header */
+.navbar.navbar-default {
+    display: flex;
+    align-items: center;
+}
+
+.navbar.navbar-default .container {
+    display: flex;
+    align-items: center;
+    width: 100%;
+}
+
+.navbar.navbar-default .navbar-collapse {
+    display: flex !important;
+    align-items: center;
+    float: none !important;
+    padding: 0;
+    margin-left: auto;
+}

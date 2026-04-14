@@ -21,6 +21,8 @@ else
     <div class="title">Social Button</div>
     <div class="clear"></div>
 
+    <AdminBreadcrumb Items="@(new[] { new AdminBreadcrumb.BreadcrumbItem("Home", "/blazor-admin/dashboard"), new AdminBreadcrumb.BreadcrumbItem("Social Buttons", "/blazor-admin/social-buttons"), new AdminBreadcrumb.BreadcrumbItem(_item?.Name ?? "Detail") })" />
+
     <div id="data-content">
         <div class="top-10"><span class="fBold">Id:</span> @_item.Id</div>
         <div class="top-10"><span class="fBold">Name:</span> @_item.Name</div>

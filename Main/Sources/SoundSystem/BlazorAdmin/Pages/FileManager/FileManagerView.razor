@@ -16,6 +16,8 @@
 <div class="title">@FileName</div>
 <div class="clear"></div>
 
+<AdminBreadcrumb Items="@(new[] { new AdminBreadcrumb.BreadcrumbItem("Home", "/blazor-admin/dashboard"), new AdminBreadcrumb.BreadcrumbItem("File Manager", "/blazor-admin/file-manager"), new AdminBreadcrumb.BreadcrumbItem(DirName, $"/blazor-admin/file-manager/{Uri.EscapeDataString(DirName)}"), new AdminBreadcrumb.BreadcrumbItem(FileName) })" />
+
 @if (_deleteConfirm)
 {
     <div style="background:#fff3cd;border:1px solid #ffc107;padding:10px;margin-bottom:10px;border-radius:4px;">

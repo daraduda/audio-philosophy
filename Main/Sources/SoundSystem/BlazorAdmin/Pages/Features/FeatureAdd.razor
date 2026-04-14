@@ -11,6 +11,8 @@
 <div class="title">Add Feature</div>
 <div class="clear"></div>
 
+<AdminBreadcrumb Items="@(new[] { new AdminBreadcrumb.BreadcrumbItem("Home", "/blazor-admin/dashboard"), new AdminBreadcrumb.BreadcrumbItem("Features", "/blazor-admin/features"), new AdminBreadcrumb.BreadcrumbItem("Add") })" />
+
 @if (_error != null)
 {
     <div class="message error">@_error</div>

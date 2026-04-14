@@ -21,6 +21,8 @@ else
     <div class="title">Html Content</div>
     <div class="clear"></div>
 
+    <AdminBreadcrumb Items="@(new[] { new AdminBreadcrumb.BreadcrumbItem("Home", "/blazor-admin/dashboard"), new AdminBreadcrumb.BreadcrumbItem("Html Contents", "/blazor-admin/html"), new AdminBreadcrumb.BreadcrumbItem(_item?.Translations?.Count > 0 ? _item.Translations[0].Name ?? "View" : "View") })" />
+
     <div id="top-content">
         <div class="left left-content">
             <div class="left fBold f14">Id:&nbsp;</div>

@@ -19,6 +19,8 @@ else if (_item != null)
     <div class="title">Html Contents</div>
     <div class="clear"></div>
 
+    <AdminBreadcrumb Items="@(new[] { new AdminBreadcrumb.BreadcrumbItem("Home", "/blazor-admin/dashboard"), new AdminBreadcrumb.BreadcrumbItem("Html Contents", "/blazor-admin/html"), new AdminBreadcrumb.BreadcrumbItem("Edit") })" />
+
     <div id="data-content">
         <div class="top-10">
             <div class="left fBold">Url Code:</div><br />

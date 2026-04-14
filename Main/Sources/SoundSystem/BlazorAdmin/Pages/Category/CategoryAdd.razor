@@ -17,6 +17,8 @@
 <div class="title">Categories</div>
 <div class="clear"></div>
 
+<AdminBreadcrumb Items="@(new[] { new AdminBreadcrumb.BreadcrumbItem("Home", "/blazor-admin/dashboard"), new AdminBreadcrumb.BreadcrumbItem("Categories", "/blazor-admin/categories"), new AdminBreadcrumb.BreadcrumbItem("Add") })" />
+
 <div id="data-content">
     <div class="top-10">
         <div class="left fBold">Name:</div><br />

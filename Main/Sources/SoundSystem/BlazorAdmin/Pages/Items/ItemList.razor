@@ -14,6 +14,8 @@
 
     <div class="title">@(_category.Translations.Count > 0 ? _category.Translations[0].Name : "Products")</div>
     <div class="clear"></div>
+
+    <AdminBreadcrumb Items="@(new[] { new AdminBreadcrumb.BreadcrumbItem("Home", "/blazor-admin/dashboard"), new AdminBreadcrumb.BreadcrumbItem("Categories", "/blazor-admin/categories"), new AdminBreadcrumb.BreadcrumbItem(_category.Translations.Count > 0 ? _category.Translations[0].Name : "Products") })" />
 }
 
 @if (_loading)
@@ -33,10 +35,11 @@ else if (_items != null)
                 </tr>
             </thead>
             <tbody>
+                @{ int _ri = 0; }
                 @foreach (var item in _items)
                 {
                     var mainPhoto = item.Photos?.FirstOrDefault(p => p.IsMain) ?? item.Photos?.FirstOrDefault();
-                    <tr>
+                    <tr class="@(_ri++ % 2 == 1 ? "rowColor" : "")">
                         <td style="width:60px;">
                             @if (mainPhoto != null)
                             {

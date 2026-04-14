@@ -8,6 +8,8 @@
 <div class="title">My Profile</div>
 <div class="clear"></div>
 
+<AdminBreadcrumb Items="@(new[] { new AdminBreadcrumb.BreadcrumbItem("Home", "/blazor-admin/dashboard"), new AdminBreadcrumb.BreadcrumbItem("My Profile") })" />
+
 @if (_user != null)
 {
     <div id="data-content" class="mtop20">

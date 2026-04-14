@@ -7,6 +7,8 @@
 <div class="title">Users</div>
 <div class="clear"></div>
 
+<AdminBreadcrumb Items="@(new[] { new AdminBreadcrumb.BreadcrumbItem("Home", "/blazor-admin/dashboard"), new AdminBreadcrumb.BreadcrumbItem("Users") })" />
+
 @if (_loading)
 {
     <p>Loading…</p>
@@ -23,9 +25,10 @@ else if (_items != null)
                 </tr>
             </thead>
             <tbody>
+                @{ int _ri = 0; }
                 @foreach (var user in _items)
                 {
-                    <tr>
+                    <tr class="@(_ri++ % 2 == 1 ? "rowColor" : "")">
                         <td><a href="/blazor-admin/users/@user.Id">@user.Login</a></td>
                         <td>@user.CreateDate.ToShortDateString()</td>
                         <td>
