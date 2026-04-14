@@ -141,6 +141,10 @@ app.Use(async (context, next) =>
         redirect = "/blazor-admin/features";
     else if (path.StartsWith("/Admin/HomeServiceButtons", StringComparison.OrdinalIgnoreCase))
         redirect = "/blazor-admin/home-service-buttons";
+    else if (path.StartsWith("/Admin/SocialBar", StringComparison.OrdinalIgnoreCase))
+        redirect = "/blazor-admin/social-bars";
+    else if (path.StartsWith("/Admin/SocialBar", StringComparison.OrdinalIgnoreCase))
+        redirect = "/blazor-admin/social-bars";
 
     if (redirect != null)
     {

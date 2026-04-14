@@ -10,7 +10,7 @@
     <a class="btn" href="/blazor-admin/file-manager/@Uri.EscapeDataString(DirName)">Cancel</a>
 </div>
 
-<div class="title">Upload files to @DirName</div>
+<div class="title">Upload to @DirName</div>
 <div class="clear"></div>
 
 @if (_error != null)
@@ -19,23 +19,72 @@
 }
 
 <div class="mleft20 mtop20">
-    <label class="globalLabel">Select files</label>
+    <label class="globalLabel">Select files (max 50 MB each)</label>
     <InputFile OnChange="OnFilesSelected" multiple class="globalInput" />
-    <button class="btn mtop10" @onclick="UploadAsync" disabled="@(_files.Count == 0 || _uploading)">
-        @(_uploading ? "Uploading..." : "Upload")
-    </button>
+
+    @if (_selected.Count > 0)
+    {
+        <div class="mtop10" style="border:1px solid #ddd;border-radius:4px;padding:10px;max-width:500px;">
+            <div class="fBold f12" style="margin-bottom:6px;">Selected @_selected.Count file(s):</div>
+            @foreach (var f in _selected)
+            {
+                <div class="fArial f12" style="display:flex;justify-content:space-between;padding:2px 4px;">
+                    <span>@f.Name</span>
+                    <span style="color:#888;margin-left:12px;">@FormatSize(f.Size)</span>
+                </div>
+            }
+            <div class="fArial f12 mtop10" style="color:#888;border-top:1px solid #eee;padding-top:6px;">
+                Total: @FormatSize(_selected.Sum(f => f.Size))
+            </div>
+        </div>
+
+        <div style="display:flex;gap:8px;margin-top:10px;">
+            <button class="btn" @onclick="UploadAsync" disabled="@_uploading">
+                @if (_uploading)
+                {
+                    <span>Uploading @_uploadedCount / @_selected.Count...</span>
+                }
+                else
+                {
+                    <span>Upload @_selected.Count file(s)</span>
+                }
+            </button>
+            @if (!_uploading)
+            {
+                <button class="btn" @onclick="ClearSelection">Clear</button>
+            }
+        </div>
+    }
 </div>
 
 @code {
     [Parameter] public string DirName { get; set; } = string.Empty;
 
     private List<IBrowserFile> _files = new();
+    private record FileEntry(string Name, long Size);
+    private List<FileEntry> _selected = new();
     private bool _uploading;
+    private int _uploadedCount;
     private string? _error;
+
+    private static string FormatSize(long bytes)
+    {
+        if (bytes < 1024) return $"{bytes} B";
+        if (bytes < 1024 * 1024) return $"{bytes / 1024.0:F1} KB";
+        return $"{bytes / (1024.0 * 1024):F1} MB";
+    }
 
     private void OnFilesSelected(InputFileChangeEventArgs e)
     {
         _files = e.GetMultipleFiles(50).ToList();
+        _selected = _files.Select(f => new FileEntry(f.Name, f.Size)).ToList();
+        _error = null;
+    }
+
+    private void ClearSelection()
+    {
+        _files = new();
+        _selected = new();
     }
 
     private async Task UploadAsync()
@@ -47,18 +96,16 @@
         }
 
         _uploading = true;
+        _uploadedCount = 0;
         _error = null;
 
-        var uploadDir = Path.Combine(
-            Env.ContentRootPath,
-            "Content", "Uploads", DirName);
+        var uploadDir = Path.Combine(Env.ContentRootPath, "Content", "Uploads", DirName);
         Directory.CreateDirectory(uploadDir);
 
         try
         {
             foreach (var file in _files)
             {
-                // Sanitize filename: strip any directory components
                 var safeName = Path.GetFileName(file.Name);
                 if (string.IsNullOrWhiteSpace(safeName)) continue;
 
@@ -66,6 +113,8 @@
                 await using var fs = File.Create(dest);
                 await using var stream = file.OpenReadStream(maxAllowedSize: 50 * 1024 * 1024);
                 await stream.CopyToAsync(fs);
+                _uploadedCount++;
+                StateHasChanged();
             }
             Nav.NavigateTo($"/blazor-admin/file-manager/{Uri.EscapeDataString(DirName)}");
         }

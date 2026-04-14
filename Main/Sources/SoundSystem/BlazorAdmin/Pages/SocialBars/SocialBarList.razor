@@ -1,0 +1,59 @@
+@page "/blazor-admin/social-bars"
+@attribute [Authorize]
+@using Persistent.Managers
+@using Model.Filters
+
+<PageTitle>Social Bars – Admin</PageTitle>
+
+<div class="command-conetnt">
+    <a href="/blazor-admin/social-bars/add" class="btn">Add</a>
+</div>
+
+<div class="title">Social Bars</div>
+<div class="clear"></div>
+
+@if (_loading)
+{
+    <p>Loading…</p>
+}
+else if (_items != null)
+{
+    <div id="tableContent">
+        <table class="fArial f12" id="tableInner">
+            <thead>
+                <tr>
+                    <th class="Cell_155">Name</th>
+                    <th class="Cell_80">Status</th>
+                    <th class="Cell_50">Created</th>
+                    <th class="Cell_80">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in _items)
+                {
+                    <tr>
+                        <td><a class="linkColor" href="/blazor-admin/social-bars/@item.Id">@item.Name</a></td>
+                        <td>@(item.IsActive ? "Active" : "Inactive")</td>
+                        <td>@item.CreateDate.ToShortDateString()</td>
+                        <td>
+                            <a href="/blazor-admin/social-bars/edit/@item.Id" class="btn">Edit</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+@code {
+    private bool _loading = true;
+    private IList<SocialBars>? _items;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _items = await Task.Run(() =>
+            new ManagerRepository().SocialBarsRepository
+                .GetSocialBarsItems(new SocialBarsFilter()).ToList());
+        _loading = false;
+    }
+}

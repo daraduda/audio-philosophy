@@ -1,0 +1,111 @@
+@page "/blazor-admin/social-bars/edit/{Id:int}"
+@attribute [Authorize]
+@using Persistent.Managers
+@inject NavigationManager Nav
+
+<PageTitle>Edit Social Bar – Admin</PageTitle>
+
+@if (_loading)
+{
+    <p>Loading…</p>
+}
+else if (_notFound)
+{
+    <div class="message error">Social bar not found.</div>
+}
+else
+{
+    <div class="command-conetnt">
+        <button class="btn" @onclick="SaveAsync" disabled="@_saving">@(_saving ? "Saving..." : "Save")</button>
+        <a href="/blazor-admin/social-bars/@Id" class="btn">Cancel</a>
+    </div>
+
+    <div class="title">Edit Social Bar</div>
+    <div class="clear"></div>
+
+    @if (_error != null)
+    {
+        <div class="message error">@_error</div>
+    }
+
+    <div id="data-content">
+        <div class="top-10">
+            <div class="left fBold">Name:</div><br />
+            <input type="text" class="globalInput" @bind="_name" />
+        </div>
+        <div class="top-10">
+            <label><input type="checkbox" @bind="_isActive" /> Active</label>
+        </div>
+        <div class="top-10">
+            <div class="left fBold">Inner Html:</div><br />
+            <textarea class="globalInput" @bind="_innerHtml" rows="6"></textarea>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public int Id { get; set; }
+
+    private bool _loading = true;
+    private bool _notFound;
+    private bool _saving;
+    private string _name = string.Empty;
+    private string _innerHtml = string.Empty;
+    private bool _isActive;
+    private string? _error;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        _loading = true;
+        _notFound = false;
+        try
+        {
+            var bar = await Task.Run(() =>
+                new ManagerRepository().SocialBarsRepository.GetById(Id));
+            _name = bar.Name ?? string.Empty;
+            _innerHtml = bar.InnerHtml ?? string.Empty;
+            _isActive = bar.IsActive;
+        }
+        catch
+        {
+            _notFound = true;
+        }
+        _loading = false;
+    }
+
+    private async Task SaveAsync()
+    {
+        if (string.IsNullOrWhiteSpace(_name))
+        {
+            _error = "Name is required.";
+            return;
+        }
+
+        _saving = true;
+        _error = null;
+
+        try
+        {
+            int capturedId = Id;
+            string capturedName = _name;
+            string capturedHtml = _innerHtml;
+            bool capturedActive = _isActive;
+
+            await Task.Run(() =>
+            {
+                var repo = new ManagerRepository();
+                var bar = repo.SocialBarsRepository.GetById(capturedId);
+                bar.Name = capturedName;
+                bar.InnerHtml = capturedHtml;
+                bar.IsActive = capturedActive;
+                repo.SocialBarsRepository.Save(bar);
+            });
+            Nav.NavigateTo($"/blazor-admin/social-bars/{Id}");
+        }
+        catch (Exception ex)
+        {
+            _error = $"Save failed: {ex.Message}";
+            _saving = false;
+        }
+    }
+}

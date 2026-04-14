@@ -1,8 +1,12 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
+using System.Security.Claims;
 using System.Threading;
+using System.Threading.Tasks;
 using Admin.Controllers.Utils;
 using BizicoSoft.Solution.Web.Logger;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
@@ -19,10 +23,23 @@ namespace SoundSystem.Areas.Admin.Controllers
 {
     public class UsersController : BaseController
     {
-        public IActionResult LogOn()
+        public async Task<IActionResult> LogOn()
         {
-            if (_membership.InitUser())
+            if (_membership.InitUser() && _membership.Users != null)
+            {
+                // Re-establish ASP.NET Core cookie auth so UseAuthorization() passes on Blazor pages.
+                if (!(HttpContext.User.Identity?.IsAuthenticated ?? false))
+                {
+                    var claims = new List<Claim>
+                    {
+                        new Claim(ClaimTypes.NameIdentifier, _membership.Users.Id.ToString()),
+                        new Claim(ClaimTypes.Name, _membership.Users.Login ?? string.Empty),
+                    };
+                    var principal = new ClaimsPrincipal(new ClaimsIdentity(claims, "CookieAuthentication"));
+                    await HttpContext.SignInAsync("CookieAuthentication", principal);
+                }
                 return RedirectToAction("Dashboard", "Home");
+            }
 
             ViewBag.Message = HttpContextCacheHelpers.GetMessage();
             ViewBag.Languages = new SelectList(ControllerHelper.GetLanguages(), "Value", "Text");
@@ -30,7 +47,7 @@ namespace SoundSystem.Areas.Admin.Controllers
         }
 
         [HttpPost]
-        public IActionResult LogOn(IFormCollection formCollection)
+        public async Task<IActionResult> LogOn(IFormCollection formCollection)
         {
             string login = formCollection["Login"]!;
             string password = CryptographyHelper.GetHashString(formCollection["Password"]!).ToString();
@@ -39,15 +56,26 @@ namespace SoundSystem.Areas.Admin.Controllers
             Users? users = _membership.LogOn(login, password);
 
             if (users != null)
+            {
+                // Establish ASP.NET Core auth identity so UseAuthorization() lets Blazor pages through.
+                var claims = new List<Claim>
+                {
+                    new Claim(ClaimTypes.NameIdentifier, users.Id.ToString()),
+                    new Claim(ClaimTypes.Name, users.Login ?? string.Empty),
+                };
+                var principal = new ClaimsPrincipal(new ClaimsIdentity(claims, "CookieAuthentication"));
+                await HttpContext.SignInAsync("CookieAuthentication", principal);
                 return Redirect("/blazor-admin/dashboard");
+            }
 
             HttpContextCacheHelpers.SetMessage("Falsche E-Mail Login oder Passwort. Bitte versuchen Sie es erneut.");
             return RedirectToAction("LogOn", "Users");
         }
 
-        public IActionResult LogOff()
+        public async Task<IActionResult> LogOff()
         {
             _membership.LogOff();
+            await HttpContext.SignOutAsync("CookieAuthentication");
             HttpContext.Session.Remove(Constants.AdminCultureInfoSessionConst);
             HttpContext.Session.Clear();
             return RedirectToAction("LogOn", "Users");
