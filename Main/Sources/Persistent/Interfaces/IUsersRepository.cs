@@ -6,7 +6,7 @@ namespace Persistent.Interfaces
 {
 	public interface IUsersRepository : IRepository<Users>
 	{
-		Users GetUser(string login, string password);
+		Users? GetUser(string login, string password);
 		PagedList<Users> GetUsers(UsersFilter filter);
 		Users GetUser(int id);
 

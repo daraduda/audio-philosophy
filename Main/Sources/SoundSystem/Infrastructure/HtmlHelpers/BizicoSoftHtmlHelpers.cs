@@ -2,7 +2,7 @@ using System.Text;
 using System.Threading;
 using Microsoft.AspNetCore.Html;
 using Microsoft.AspNetCore.Mvc.Rendering;
-using SoundSystem.Areas.Admin.Common;
+using SoundSystem.Infrastructure.Admin;
 
 namespace BizicoSoft.Solution.Web.Helpers.Html
 {
@@ -42,14 +42,14 @@ namespace BizicoSoft.Solution.Web.Helpers.Html
         public static IHtmlContent Messages(this IHtmlHelper helper)
         {
             if (helper.ViewContext.TempData != null &&
-                helper.ViewContext.TempData.ContainsKey(Constants.ConstMessages))
+                helper.ViewContext.TempData.ContainsKey(AdminConstants.ConstMessages))
             {
                 var sb = new StringBuilder();
                 sb.Append("<div id=\"message\">");
-                if (helper.ViewContext.TempData[Constants.ConstIsError] != null)
-                    sb.Append("<div class=\"error f14 fArial fBold\">" + helper.ViewContext.TempData.Peek(Constants.ConstMessages) + "</div>");
+                if (helper.ViewContext.TempData[AdminConstants.ConstIsError] != null)
+                    sb.Append("<div class=\"error f14 fArial fBold\">" + helper.ViewContext.TempData.Peek(AdminConstants.ConstMessages) + "</div>");
                 else
-                    sb.Append("<div class=\"success f14 fArial fBold\">" + helper.ViewContext.TempData.Peek(Constants.ConstMessages) + "</div>");
+                    sb.Append("<div class=\"success f14 fArial fBold\">" + helper.ViewContext.TempData.Peek(AdminConstants.ConstMessages) + "</div>");
                 sb.Append("</div>");
                 helper.ViewContext.TempData.Clear();
                 return new HtmlString(sb.ToString());

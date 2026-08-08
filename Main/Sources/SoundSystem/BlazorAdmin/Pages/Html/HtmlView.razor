@@ -1,0 +1,101 @@
+@page "/blazor-admin/html/{Id:int}"
+@attribute [Authorize]
+@using Persistent.Managers
+@inject NavigationManager Nav
+
+<PageTitle>Html Content – Admin</PageTitle>
+
+@if (_item == null)
+{
+    <p>Loading…</p>
+}
+else
+{
+    <div class="command-conetnt">
+        <a href="/blazor-admin/html/add" class="btn">Add</a>
+        <a href="/blazor-admin/html/edit/@_item.Id" class="btn">Edit</a>
+        <button class="btn" @onclick="DeleteAsync">Delete</button>
+        <a href="/blazor-admin/html" class="btn">List</a>
+    </div>
+
+    <div class="title">Html Content</div>
+    <div class="clear"></div>
+
+    <AdminBreadcrumb Items="@(new[] { new AdminBreadcrumb.BreadcrumbItem("Home", "/blazor-admin/dashboard"), new AdminBreadcrumb.BreadcrumbItem("Html Contents", "/blazor-admin/html"), new AdminBreadcrumb.BreadcrumbItem(_item?.Translations?.Count > 0 ? _item.Translations[0].Name ?? "View" : "View") })" />
+
+    <div id="top-content">
+        <div class="left left-content">
+            <div class="left fBold f14">Id:&nbsp;</div>
+            <div class="left f14">@_item.Id</div>
+            <div class="clear"></div>
+        </div>
+        <div class="left right-content">
+            <div class="left fBold f14">Created:&nbsp;</div>
+            <div class="left f14">@_item.CreateDate</div>
+            <div class="clear"></div>
+        </div>
+        <div class="clear">&nbsp;</div>
+    </div>
+
+    <div id="data-content">
+        <div class="top-10">
+            <div class="left fBold">Url Code:</div><br />
+            <div class="fArial f12">@_item.CodeName</div>
+            <div class="clear"></div>
+        </div>
+
+        @foreach (var t in _item.Translations)
+        {
+            <div class="top-10">
+                <div class="left fBold">Name:</div><br />
+                <div class="fArial f12">@t.Name</div>
+                <div class="clear"></div>
+            </div>
+            <div class="top-10">
+                <div class="left fBold">Title:</div><br />
+                <div class="fArial f12">@((MarkupString)t.Title)</div>
+                <div class="clear"></div>
+            </div>
+            <div class="top-10 width-700">
+                <div class="left fBold">Html:</div><br />
+                <div class="fArial f12 width-700">@((MarkupString)t.Html)</div>
+                <div class="clear"></div>
+            </div>
+        }
+    </div>
+}
+
+@if (_errorMessage != null)
+{
+    <div class="message error">@_errorMessage</div>
+}
+
+@code {
+    [Parameter] public int Id { get; set; }
+
+    private HtmlContents? _item;
+    private string? _errorMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _item = await Task.Run(() => new ManagerRepository().HtmlContentRepository.GetHtmlContent(Id));
+    }
+
+    private async Task DeleteAsync()
+    {
+        try
+        {
+            await Task.Run(() =>
+            {
+                var repo = new ManagerRepository();
+                var item = repo.HtmlContentRepository.GetHtmlContent(Id);
+                repo.HtmlContentRepository.Remove(item);
+            });
+            Nav.NavigateTo("/blazor-admin/html");
+        }
+        catch (Exception ex)
+        {
+            _errorMessage = $"Delete failed: {ex.Message}";
+        }
+    }
+}

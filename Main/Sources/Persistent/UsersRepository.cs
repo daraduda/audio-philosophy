@@ -18,14 +18,9 @@ namespace Persistent
 		{
 		}
 
-		public Users GetUser(string login, string password)
+		public Users? GetUser(string login, string password)
 		{
-			var user = _dbSet.SingleOrDefault(u => u.Login == login && u.Password == password);
-
-		    if (user == null)
-		        throw new KeyNotFoundException("Could not retrieve the specified user from the database.");
-
-            return user;
+			return _dbSet.SingleOrDefault(u => u.Login == login && u.Password == password);
 		}
 
 		public PagedList<Users> GetUsers(UsersFilter filter)

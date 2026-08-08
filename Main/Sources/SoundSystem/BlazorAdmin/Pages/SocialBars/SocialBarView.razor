@@ -1,0 +1,96 @@
+@page "/blazor-admin/social-bars/{Id:int}"
+@attribute [Authorize]
+@using Persistent.Managers
+@inject NavigationManager Nav
+
+<PageTitle>Social Bar – Admin</PageTitle>
+
+@if (_loading)
+{
+    <p>Loading…</p>
+}
+else if (_item == null)
+{
+    <div class="message error">Social bar not found.</div>
+}
+else
+{
+    <div class="command-conetnt">
+        <a href="/blazor-admin/social-bars/add" class="btn">Add</a>
+        <a href="/blazor-admin/social-bars/edit/@_item.Id" class="btn">Edit</a>
+        <button class="btn" @onclick="DeleteAsync">Delete</button>
+        <a href="/blazor-admin/social-bars" class="btn">List</a>
+    </div>
+
+    <div class="title">Social Bar</div>
+    <div class="clear"></div>
+
+    <AdminBreadcrumb Items="@(new[] { new AdminBreadcrumb.BreadcrumbItem("Home", "/blazor-admin/dashboard"), new AdminBreadcrumb.BreadcrumbItem("Social Bars", "/blazor-admin/social-bars"), new AdminBreadcrumb.BreadcrumbItem(_item?.Name ?? "Detail") })" />
+
+    @if (_error != null)
+    {
+        <div class="message error">@_error</div>
+    }
+
+    <div id="top-content">
+        <div class="left left-content">
+            <div><div class="left fBold f14">Id:&nbsp;</div><div class="left f14">@_item.Id</div><div class="clear"></div></div>
+        </div>
+        <div class="left left-content">
+            <div><div class="left fBold f14">Created:&nbsp;</div><div class="left f14">@_item.CreateDate.ToShortDateString()</div><div class="clear"></div></div>
+        </div>
+        <div class="clear"></div>
+    </div>
+
+    <div id="data-content">
+        <div class="top-10">
+            <div class="left fBold">Name:</div><br />
+            <div class="fArial f12">@_item.Name</div>
+        </div>
+        <div class="top-10">
+            <div class="left fBold">Status:</div><br />
+            <div class="fArial f12">@(_item.IsActive ? "Active" : "Inactive")</div>
+        </div>
+        <div class="top-10">
+            <div class="left fBold">Inner Html:</div><br />
+            <div class="fArial f12">@((MarkupString)(_item.InnerHtml ?? ""))</div>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public int Id { get; set; }
+
+    private SocialBars? _item;
+    private bool _loading = true;
+    private string? _error;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        _loading = true;
+        _item = null;
+        try
+        {
+            _item = await Task.Run(() =>
+                new ManagerRepository().SocialBarsRepository.GetById(Id));
+        }
+        catch
+        {
+            _item = null;
+        }
+        _loading = false;
+    }
+
+    private async Task DeleteAsync()
+    {
+        try
+        {
+            await Task.Run(() => new ManagerRepository().SocialBarsRepository.Remove(Id));
+            Nav.NavigateTo("/blazor-admin/social-bars");
+        }
+        catch (Exception ex)
+        {
+            _error = $"Delete failed: {ex.Message}";
+        }
+    }
+}

@@ -1,0 +1,167 @@
+@page "/blazor-admin/file-manager/{DirName}/{FileName}"
+@attribute [Authorize]
+@using SoundSystem.Areas.Admin.Controllers.Utils
+@inject NavigationManager Nav
+@inject IJSRuntime JS
+@inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment Env
+
+<PageTitle>@FileName – Admin</PageTitle>
+
+<div class="command-conetnt">
+    <a class="btn" href="/blazor-admin/file-manager/@Uri.EscapeDataString(DirName)">Back to Files</a>
+    <button class="btn" @onclick="CopyUrlAsync">@(_copied ? "✓ Copied!" : "Copy URL")</button>
+    <button class="btn" @onclick="() => { _deleteConfirm = true; _error = null; }">Delete</button>
+</div>
+
+<div class="title">@FileName</div>
+<div class="clear"></div>
+
+<AdminBreadcrumb Items="@(new[] { new AdminBreadcrumb.BreadcrumbItem("Home", "/blazor-admin/dashboard"), new AdminBreadcrumb.BreadcrumbItem("File Manager", "/blazor-admin/file-manager"), new AdminBreadcrumb.BreadcrumbItem(DirName, $"/blazor-admin/file-manager/{Uri.EscapeDataString(DirName)}"), new AdminBreadcrumb.BreadcrumbItem(FileName) })" />
+
+@if (_deleteConfirm)
+{
+    <div style="background:#fff3cd;border:1px solid #ffc107;padding:10px;margin-bottom:10px;border-radius:4px;">
+        Delete "@FileName"?&nbsp;
+        <button class="btn" @onclick="DeleteAsync">Yes, delete</button>
+        <button class="btn" @onclick="() => _deleteConfirm = false">Cancel</button>
+    </div>
+}
+
+@if (_error != null)
+{
+    <div class="message error">@_error</div>
+}
+
+@if (_fileInfo != null)
+{
+    <div class="mleft20 mtop20">
+        @if (IsImage(FileName))
+        {
+            <img src="/Content/Uploads/@DirName/@FileName" alt="@FileName"
+                 style="max-width:600px;max-height:500px;border:1px solid #ddd;" />
+        }
+        else
+        {
+            <div style="width:120px;height:120px;border:1px solid #ddd;display:flex;align-items:center;justify-content:center;font-size:56px;background:#f5f5f5;border-radius:4px;">
+                @FileIcon(FileName)
+            </div>
+        }
+    </div>
+    <div class="mleft20 mtop10">
+        <table class="fArial f12">
+            <tr>
+                <td class="Cell_125"><strong>File Name</strong></td>
+                <td>@_fileInfo.Name</td>
+            </tr>
+            <tr>
+                <td class="Cell_125"><strong>Size</strong></td>
+                <td>@FormatSize(_fileInfo.Length) (@_fileInfo.Length.ToString("N0") bytes)</td>
+            </tr>
+            <tr>
+                <td class="Cell_125"><strong>Created</strong></td>
+                <td>@_fileInfo.CreationTime</td>
+            </tr>
+            <tr>
+                <td class="Cell_125"><strong>Last Modified</strong></td>
+                <td>@_fileInfo.LastWriteTime</td>
+            </tr>
+            <tr>
+                <td class="Cell_125"><strong>URL</strong></td>
+                <td>
+                    <a href="/Content/Uploads/@DirName/@FileName" target="_blank" class="linkColor">
+                        /Content/Uploads/@DirName/@FileName
+                    </a>
+                    <button class="btn" style="margin-left:6px;" @onclick="CopyUrlAsync">
+                        @(_copied ? "✓ Copied!" : "Copy")
+                    </button>
+                </td>
+            </tr>
+        </table>
+    </div>
+}
+
+@code {
+    [Parameter] public string DirName { get; set; } = string.Empty;
+    [Parameter] public string FileName { get; set; } = string.Empty;
+
+    private FileInfo? _fileInfo;
+    private string? _error;
+    private bool _deleteConfirm;
+    private bool _copied;
+
+    private static readonly HashSet<string> ImageExts =
+        new(StringComparer.OrdinalIgnoreCase) { ".jpg", ".jpeg", ".png", ".gif", ".webp", ".svg", ".bmp", ".ico" };
+
+    private static bool IsImage(string name) => ImageExts.Contains(Path.GetExtension(name));
+
+    private static string FormatSize(long bytes)
+    {
+        if (bytes < 1024) return $"{bytes} B";
+        if (bytes < 1024 * 1024) return $"{bytes / 1024.0:F1} KB";
+        return $"{bytes / (1024.0 * 1024):F1} MB";
+    }
+
+    private static string FileIcon(string name) =>
+        Path.GetExtension(name).ToLowerInvariant() switch
+        {
+            ".pdf"            => "📕",
+            ".doc" or ".docx" => "📘",
+            ".xls" or ".xlsx" => "📗",
+            ".zip" or ".rar" or ".7z" => "🗜",
+            ".mp3" or ".wav" or ".ogg" => "🎵",
+            ".mp4" or ".avi" or ".mov" => "🎬",
+            _                 => "📄"
+        };
+
+    protected override void OnParametersSet()
+    {
+        _deleteConfirm = false;
+        _copied = false;
+        if (DirName.Contains("..") || FileName.Contains("..") ||
+            Path.IsPathRooted(DirName) || Path.IsPathRooted(FileName))
+        {
+            _error = "Invalid path.";
+            return;
+        }
+        var fullPath = Path.Combine(Env.ContentRootPath, "Content", "Uploads", DirName, FileName);
+        _fileInfo = FileTransfer.GetFileInfo(fullPath);
+        if (!_fileInfo.Exists)
+        {
+            _error = "File not found.";
+            _fileInfo = null;
+        }
+    }
+
+    private async Task CopyUrlAsync()
+    {
+        var url = $"{Nav.BaseUri.TrimEnd('/')}/Content/Uploads/{DirName}/{FileName}";
+        try
+        {
+            await JS.InvokeVoidAsync("navigator.clipboard.writeText", url);
+            _copied = true;
+            _ = Task.Delay(2000).ContinueWith(_ => InvokeAsync(() =>
+            {
+                _copied = false;
+                StateHasChanged();
+            }));
+        }
+        catch
+        {
+            _error = "Clipboard not available (requires HTTPS or localhost).";
+        }
+    }
+
+    private async Task DeleteAsync()
+    {
+        if (_fileInfo == null) return;
+        var uploadRoot = Path.GetFullPath(Path.Combine(Env.ContentRootPath, "Content", "Uploads"));
+        var target = Path.GetFullPath(_fileInfo.FullName);
+        if (!target.StartsWith(uploadRoot, StringComparison.OrdinalIgnoreCase))
+        {
+            _error = "Access denied.";
+            return;
+        }
+        await Task.Run(() => FileTransfer.DeleteFile(_fileInfo.FullName));
+        Nav.NavigateTo($"/blazor-admin/file-manager/{Uri.EscapeDataString(DirName)}");
+    }
+}

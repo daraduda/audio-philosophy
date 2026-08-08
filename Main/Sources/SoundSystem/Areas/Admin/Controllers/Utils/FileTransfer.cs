@@ -105,6 +105,42 @@ namespace SoundSystem.Areas.Admin.Controllers.Utils
             }
         }
 
+        public static bool RenameFile(string fullPath, string newName)
+        {
+            try
+            {
+                var fileInfo = new FileInfo(fullPath);
+                if (!fileInfo.Exists) return false;
+                var newPath = Path.Combine(fileInfo.Directory!.FullName, newName);
+                File.Move(fullPath, newPath);
+                return true;
+            }
+            catch (Exception exception)
+            {
+                LoggerManager.LogFile.Error("FileTransfer. Action - RenameFile", exception);
+                LoggerManager.LogEmail.Error("FileTransfer. Action - RenameFile", exception);
+                return false;
+            }
+        }
+
+        public static bool RenameDirectory(string dirName, string newDirName)
+        {
+            try
+            {
+                string basePath = MapPath(WebConfig.FileUploadPath);
+                string oldPath = Path.Combine(basePath, dirName);
+                string newPath = Path.Combine(basePath, newDirName);
+                Directory.Move(oldPath, newPath);
+                return true;
+            }
+            catch (Exception exception)
+            {
+                LoggerManager.LogFile.Error("FileTransfer. Action - RenameDirectory", exception);
+                LoggerManager.LogEmail.Error("FileTransfer. Action - RenameDirectory", exception);
+                return false;
+            }
+        }
+
         public static void Upload(HttpRequest request, string directory)
         {
             _uploadFileInfos.Clear();

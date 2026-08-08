@@ -1,0 +1,98 @@
+@page "/blazor-admin/html/edit/{Id:int}"
+@attribute [Authorize]
+@using Persistent.Managers
+@inject NavigationManager Nav
+
+<PageTitle>Edit Html Content – Admin</PageTitle>
+
+@if (_loading)
+{
+    <p>Loading…</p>
+}
+else if (_item != null)
+{
+    <div class="command-conetnt">
+        <button class="btn" @onclick="SaveAsync">Save</button>
+        <a href="/blazor-admin/html/@_item.Id" class="btn">Cancel</a>
+    </div>
+
+    <div class="title">Html Contents</div>
+    <div class="clear"></div>
+
+    <AdminBreadcrumb Items="@(new[] { new AdminBreadcrumb.BreadcrumbItem("Home", "/blazor-admin/dashboard"), new AdminBreadcrumb.BreadcrumbItem("Html Contents", "/blazor-admin/html"), new AdminBreadcrumb.BreadcrumbItem("Edit") })" />
+
+    <div id="data-content">
+        <div class="top-10">
+            <div class="left fBold">Url Code:</div><br />
+            <input type="text" class="globalInput" @bind="_item.CodeName" />
+            <div class="clear"></div>
+        </div>
+        <div class="top-10">
+            <div class="left fBold">Name:</div><br />
+            <input type="text" class="globalInput" @bind="_name" />
+            <div class="clear"></div>
+        </div>
+        <div class="top-10">
+            <div class="left fBold">Title:</div><br />
+            <textarea class="globalInput" @bind="_title" rows="4"></textarea>
+            <div class="clear"></div>
+        </div>
+        <div class="top-10">
+            <div class="left fBold">Html:</div><br />
+            <textarea class="globalInput" @bind="_html" rows="10"></textarea>
+            <div class="clear"></div>
+        </div>
+    </div>
+}
+
+@if (_errorMessage != null)
+{
+    <div class="message error">@_errorMessage</div>
+}
+
+@code {
+    [Parameter] public int Id { get; set; }
+
+    private bool _loading = true;
+    private HtmlContents? _item;
+    private string _name = string.Empty;
+    private string _title = string.Empty;
+    private string _html = string.Empty;
+    private string? _errorMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _item = await Task.Run(() => new ManagerRepository().HtmlContentRepository.GetHtmlContent(Id));
+        if (_item?.Translations.Count > 0)
+        {
+            var t = _item.Translations[0];
+            _name = t.Name ?? string.Empty;
+            _title = t.Title ?? string.Empty;
+            _html = t.Html ?? string.Empty;
+        }
+        _loading = false;
+    }
+
+    private async Task SaveAsync()
+    {
+        if (_item == null) return;
+        try
+        {
+            await Task.Run(() =>
+            {
+                var repo = new ManagerRepository();
+                var fresh = repo.HtmlContentRepository.GetHtmlContent(_item.Id);
+                fresh.CodeName = _item.CodeName;
+                fresh.Translations[0].Name = _name;
+                fresh.Translations[0].Title = _title;
+                fresh.Translations[0].Html = _html;
+                repo.HtmlContentRepository.Save(fresh);
+            });
+            Nav.NavigateTo($"/blazor-admin/html/{_item.Id}");
+        }
+        catch (Exception ex)
+        {
+            _errorMessage = $"Save failed: {ex.Message}";
+        }
+    }
+}

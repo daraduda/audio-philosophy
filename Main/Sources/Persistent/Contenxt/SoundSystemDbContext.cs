@@ -37,11 +37,23 @@ namespace Persistent.Contenxt
 
         public DbSet<HtmlContentsTranslations> HtmlContentsTranslation { get; set; }
 
+        public DbSet<HomeServiceButtons> HomeServiceButtons { get; set; }
+
+        public DbSet<SocialBars> SocialBars { get; set; }
+
+        public DbSet<SocialButtons> SocialButtons { get; set; }
+
+        public DbSet<Language> Language { get; set; }
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             // Explicit table name mappings (EF Core does not pluralize by default)
             modelBuilder.Entity<Category>().ToTable("categories");
             modelBuilder.Entity<HtmlContentsTranslations>().ToTable("htmlcontentstranslations");
+            modelBuilder.Entity<SocialBars>().ToTable("socialbars");
+            modelBuilder.Entity<SocialButtons>().ToTable("socialbuttons");
+            modelBuilder.Entity<Navigations>().ToTable("navigations");
+            modelBuilder.Entity<HomeServiceButtons>().ToTable("homeservicebuttons");
 
             // Items FK column names use snake_case in DB
             modelBuilder.Entity<Items>()

@@ -1,0 +1,77 @@
+@page "/blazor-admin/items/{CategoryId:int}"
+@attribute [Authorize]
+@using Persistent.Managers
+@inject NavigationManager Nav
+
+<PageTitle>Products – Admin</PageTitle>
+
+@if (_category != null)
+{
+    <div class="command-conetnt">
+        <a href="/blazor-admin/items/@CategoryId/add" class="btn">Add</a>
+        <a href="/blazor-admin/categories" class="btn">Categories</a>
+    </div>
+
+    <div class="title">@(_category.Translations.Count > 0 ? _category.Translations[0].Name : "Products")</div>
+    <div class="clear"></div>
+
+    <AdminBreadcrumb Items="@(new[] { new AdminBreadcrumb.BreadcrumbItem("Home", "/blazor-admin/dashboard"), new AdminBreadcrumb.BreadcrumbItem("Categories", "/blazor-admin/categories"), new AdminBreadcrumb.BreadcrumbItem(_category.Translations.Count > 0 ? _category.Translations[0].Name : "Products") })" />
+}
+
+@if (_loading)
+{
+    <p>Loading…</p>
+}
+else if (_items != null)
+{
+    <div id="tableContent">
+        <table class="fArial f12" id="tableInner">
+            <thead>
+                <tr>
+                    <th style="width:60px;">Image</th>
+                    <th class="Cell_155">Name</th>
+                    <th class="Cell_50">Created</th>
+                    <th class="Cell_80">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @{ int _ri = 0; }
+                @foreach (var item in _items)
+                {
+                    var mainPhoto = item.Photos?.FirstOrDefault(p => p.IsMain) ?? item.Photos?.FirstOrDefault();
+                    <tr class="@(_ri++ % 2 == 1 ? "rowColor" : "")">
+                        <td style="width:60px;">
+                            @if (mainPhoto != null)
+                            {
+                                <img src="@mainPhoto.FileName.Replace('\\', '/')" style="max-height:40px;max-width:60px;" alt="img" />
+                            }
+                        </td>
+                        <td class="Cell_155">
+                            <a href="/blazor-admin/items/view/@item.Id">@item.Name</a>
+                        </td>
+                        <td class="Cell_50">@item.CreateDate.ToShortDateString()</td>
+                        <td class="Cell_80">
+                            <a href="/blazor-admin/items/edit/@item.Id" class="btn">Edit</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+@code {
+    [Parameter] public int CategoryId { get; set; }
+
+    private bool _loading = true;
+    private IList<Items>? _items;
+    private Category? _category;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var repo = new ManagerRepository();
+        _category = await Task.Run(() => repo.CategoryRepository.GetCategory(CategoryId));
+        _items = await Task.Run(() => repo.ItemsRepository.GetItemsByCategory(CategoryId));
+        _loading = false;
+    }
+}

@@ -1,0 +1,126 @@
+@page "/blazor-admin/home-service-buttons/add"
+@attribute [Authorize]
+@inject NavigationManager Nav
+@inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment Env
+
+<PageTitle>Add Home Service Button – Admin</PageTitle>
+
+<div class="command-conetnt">
+    <a class="btn" href="/blazor-admin/home-service-buttons">Cancel</a>
+</div>
+
+<div class="title">Add Home Service Button</div>
+<div class="clear"></div>
+
+<AdminBreadcrumb Items="@(new[] { new AdminBreadcrumb.BreadcrumbItem("Home", "/blazor-admin/dashboard"), new AdminBreadcrumb.BreadcrumbItem("Home Service Buttons", "/blazor-admin/home-service-buttons"), new AdminBreadcrumb.BreadcrumbItem("Add") })" />
+
+@if (_error != null)
+{
+    <div class="message error">@_error</div>
+}
+
+<div id="data-content">
+    <div class="top-10">
+        <div class="left fBold">Order:</div><br />
+        <input type="number" class="globalInput" @bind="_order" />
+    </div>
+    <div class="top-10">
+        <div class="left fBold">URL Link:</div><br />
+        <input type="text" class="globalInput" @bind="_reference" />
+    </div>
+    <div class="top-10">
+        <div class="left fBold">Name:</div><br />
+        <input type="text" class="globalInput" @bind="_name" />
+    </div>
+    <div class="top-10">
+        <div class="left fBold">Title (Russian):</div><br />
+        <input type="text" class="globalInput" @bind="_titleRu" />
+    </div>
+    <div class="top-10">
+        <div class="left fBold">Title (English):</div><br />
+        <input type="text" class="globalInput" @bind="_titleEn" />
+    </div>
+    <div class="top-10">
+        <div class="left fBold">Image:</div><br />
+        <InputFile OnChange="e => _imageFile = e.File" class="globalInput" accept="image/*" />
+    </div>
+    <div class="top-10">
+        <div class="left fBold">Image (Hover):</div><br />
+        <InputFile OnChange="e => _hoverFile = e.File" class="globalInput" accept="image/*" />
+    </div>
+
+    <button class="btn mtop10" @onclick="SaveAsync" disabled="@_saving">
+        @(_saving ? "Saving..." : "Save")
+    </button>
+</div>
+
+@code {
+    private int _order;
+    private string _reference = string.Empty;
+    private string _name = string.Empty;
+    private string _titleRu = string.Empty;
+    private string _titleEn = string.Empty;
+    private IBrowserFile? _imageFile;
+    private IBrowserFile? _hoverFile;
+    private bool _saving;
+    private string? _error;
+
+    private async Task SaveAsync()
+    {
+        if (string.IsNullOrWhiteSpace(_name))
+        {
+            _error = "Name is required.";
+            return;
+        }
+
+        _saving = true;
+        _error = null;
+
+        try
+        {
+            var uploadDir = Path.Combine(Env.ContentRootPath, "Content", "Uploads", "homeservicebuttons");
+            Directory.CreateDirectory(uploadDir);
+
+            var fileName = string.Empty;
+            var hoverFileName = string.Empty;
+
+            if (_imageFile != null)
+                fileName = await SaveFileAsync(_imageFile, uploadDir);
+
+            if (_hoverFile != null)
+                hoverFileName = await SaveFileAsync(_hoverFile, uploadDir);
+
+            var button = new HomeServiceButtons
+            {
+                Order = _order,
+                Reference = _reference,
+                Name = _name,
+                Title_ru = _titleRu,
+                Title_en = _titleEn,
+                FileName = fileName,
+                HoverFileName = hoverFileName,
+                CreateDate = DateTime.Now
+            };
+
+            new Persistent.Managers.ManagerRepository()
+                .HomeServiceButtonsRepository.Save(button);
+
+            Nav.NavigateTo("/blazor-admin/home-service-buttons");
+        }
+        catch (Exception ex)
+        {
+            _error = $"Could not save: {ex.Message}";
+            _saving = false;
+        }
+    }
+
+    private async Task<string> SaveFileAsync(IBrowserFile file, string dir)
+    {
+        var safeName = Path.GetFileName(file.Name);
+        var dest = Path.Combine(dir, safeName);
+        await using var fs = File.Create(dest);
+        await using var stream = file.OpenReadStream(maxAllowedSize: 10 * 1024 * 1024);
+        await stream.CopyToAsync(fs);
+        return safeName;
+    }
+}

@@ -1,0 +1,221 @@
+@page "/blazor-admin/file-manager"
+@attribute [Authorize]
+@using SoundSystem.Areas.Admin.Controllers.Utils
+@inject NavigationManager Nav
+@inject IJSRuntime JS
+
+<PageTitle>File Manager – Admin</PageTitle>
+
+<div class="command-conetnt">
+    <button class="btn" @onclick="() => { _showCreateDir = !_showCreateDir; _newDirName = string.Empty; _errorMessage = null; }">
+        @(_showCreateDir ? "Cancel" : "New Directory")
+    </button>
+</div>
+
+<div class="title">File Manager</div>
+<div class="clear"></div>
+
+<AdminBreadcrumb Items="@(new[] { new AdminBreadcrumb.BreadcrumbItem("Home", "/blazor-admin/dashboard"), new AdminBreadcrumb.BreadcrumbItem("File Manager") })" />
+
+@if (_showCreateDir)
+{
+    <div class="top-10" style="display:flex;align-items:center;gap:8px;padding:6px 0;">
+        <input type="text" class="globalInput" @bind="_newDirName" @bind:event="oninput"
+               @onkeydown="OnCreateKeyDown" placeholder="Directory name" style="width:220px;" autofocus />
+        <button class="btn" @onclick="CreateDirectoryAsync" disabled="@string.IsNullOrWhiteSpace(_newDirName)">Create</button>
+    </div>
+}
+
+@if (_errorMessage != null)
+{
+    <div class="message error">@_errorMessage</div>
+}
+@if (_successMessage != null)
+{
+    <div class="message">@_successMessage</div>
+}
+
+<div id="tableContent">
+    <table class="fArial f12" id="tableInner">
+        <thead>
+            <tr>
+                <th class="Cell_125" style="cursor:pointer;" @onclick='() => Sort("Name")'>
+                    Directory Name @SortIcon("Name")
+                </th>
+                <th class="Cell_50" style="cursor:pointer;" @onclick='() => Sort("Files")'>
+                    Files @SortIcon("Files")
+                </th>
+                <th class="Cell_50" style="cursor:pointer;" @onclick='() => Sort("Created")'>
+                    Created @SortIcon("Created")
+                </th>
+                <th class="Cell_125">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var dir in SortedDirs)
+            {
+                <tr>
+                    <td class="Cell_125">
+                        @if (_renamingDir == dir.Name)
+                        {
+                            <input type="text" class="globalInput" style="width:180px;"
+                                   @bind="_renameInput" @bind:event="oninput"
+                                   @onkeydown="e => OnRenameKeyDown(e, dir.Name)" />
+                        }
+                        else
+                        {
+                            <a class="linkColor" href="/blazor-admin/file-manager/@Uri.EscapeDataString(dir.Name)">
+                                📁 @dir.Name
+                            </a>
+                        }
+                    </td>
+                    <td class="Cell_50">@_fileCounts.GetValueOrDefault(dir.Name)</td>
+                    <td class="Cell_50">@dir.CreationTime.ToShortDateString()</td>
+                    <td class="Cell_125" style="white-space:nowrap;">
+                        @if (_deleteConfirmDir == dir.Name)
+                        {
+                            <span class="fArial f11">Delete "@dir.Name"?&nbsp;</span>
+                            <button class="btn" @onclick="() => ConfirmDeleteDirAsync(dir.Name)">Yes</button>
+                            <button class="btn" @onclick="() => _deleteConfirmDir = null">No</button>
+                        }
+                        else if (_renamingDir == dir.Name)
+                        {
+                            <button class="btn" @onclick="() => CommitRenameDir(dir.Name)"
+                                    disabled="@string.IsNullOrWhiteSpace(_renameInput)">Save</button>
+                            <button class="btn" @onclick="CancelRename">Cancel</button>
+                        }
+                        else
+                        {
+                            <button class="btn" @onclick="() => StartRenameDir(dir.Name)">Rename</button>
+                            <button class="btn" @onclick="() => { _deleteConfirmDir = dir.Name; _errorMessage = null; _successMessage = null; }">Delete</button>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@code {
+    private DirectoryInfo[] _directories = Array.Empty<DirectoryInfo>();
+    private Dictionary<string, int> _fileCounts = new();
+    private bool _showCreateDir;
+    private string _newDirName = string.Empty;
+    private string? _errorMessage;
+    private string? _successMessage;
+
+    // Sort
+    private string _sortColumn = "Name";
+    private bool _sortAsc = true;
+
+    // Rename
+    private string? _renamingDir;
+    private string _renameInput = string.Empty;
+
+    // Delete confirm
+    private string? _deleteConfirmDir;
+
+    private IEnumerable<DirectoryInfo> SortedDirs => _sortColumn switch
+    {
+        "Files"   => _sortAsc ? _directories.OrderBy(d => _fileCounts.GetValueOrDefault(d.Name))
+                              : _directories.OrderByDescending(d => _fileCounts.GetValueOrDefault(d.Name)),
+        "Created" => _sortAsc ? _directories.OrderBy(d => d.CreationTime)
+                              : _directories.OrderByDescending(d => d.CreationTime),
+        _         => _sortAsc ? _directories.OrderBy(d => d.Name, StringComparer.OrdinalIgnoreCase)
+                              : _directories.OrderByDescending(d => d.Name, StringComparer.OrdinalIgnoreCase)
+    };
+
+    private string SortIcon(string column) =>
+        _sortColumn == column ? (_sortAsc ? "↑" : "↓") : "";
+
+    protected override void OnInitialized() => LoadDirs();
+
+    private void LoadDirs()
+    {
+        _directories = FileTransfer.GetDirectoryInfos();
+        _fileCounts = _directories.ToDictionary(d => d.Name, d => d.GetFiles().Length);
+    }
+
+    private void Sort(string column)
+    {
+        if (_sortColumn == column) _sortAsc = !_sortAsc;
+        else { _sortColumn = column; _sortAsc = true; }
+    }
+
+    // --- Create ---
+
+    private async Task OnCreateKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter") await CreateDirectoryAsync();
+        else if (e.Key == "Escape") { _showCreateDir = false; _newDirName = string.Empty; }
+    }
+
+    private async Task CreateDirectoryAsync()
+    {
+        var name = _newDirName.Trim();
+        if (string.IsNullOrEmpty(name)) return;
+        if (name.Contains("..") || Path.IsPathRooted(name) || name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0)
+        {
+            _errorMessage = "Invalid directory name.";
+            return;
+        }
+        await Task.Run(() => FileTransfer.CreateDirectory(name));
+        _newDirName = string.Empty;
+        _showCreateDir = false;
+        _errorMessage = null;
+        _successMessage = $"Directory '{name}' created.";
+        LoadDirs();
+    }
+
+    // --- Rename ---
+
+    private void StartRenameDir(string dirName)
+    {
+        _renamingDir = dirName;
+        _renameInput = dirName;
+        _deleteConfirmDir = null;
+        _errorMessage = null;
+        _successMessage = null;
+    }
+
+    private void CancelRename()
+    {
+        _renamingDir = null;
+        _renameInput = string.Empty;
+    }
+
+    private void OnRenameKeyDown(KeyboardEventArgs e, string dirName)
+    {
+        if (e.Key == "Enter") CommitRenameDir(dirName);
+        else if (e.Key == "Escape") CancelRename();
+    }
+
+    private void CommitRenameDir(string oldName)
+    {
+        var newName = _renameInput.Trim();
+        if (string.IsNullOrEmpty(newName) || newName == oldName) { CancelRename(); return; }
+        if (newName.Contains("..") || Path.IsPathRooted(newName) || newName.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0)
+        {
+            _errorMessage = "Invalid directory name.";
+            return;
+        }
+        var ok = FileTransfer.RenameDirectory(oldName, newName);
+        _renamingDir = null;
+        _renameInput = string.Empty;
+        if (ok) { _successMessage = $"Renamed to '{newName}'."; _errorMessage = null; }
+        else { _errorMessage = "Rename failed."; }
+        LoadDirs();
+    }
+
+    // --- Delete ---
+
+    private async Task ConfirmDeleteDirAsync(string dirName)
+    {
+        _deleteConfirmDir = null;
+        if (dirName.Contains("..") || Path.IsPathRooted(dirName)) { _errorMessage = "Access denied."; return; }
+        await Task.Run(() => FileTransfer.DeleteFolder(dirName));
+        _successMessage = $"Directory '{dirName}' deleted.";
+        _errorMessage = null;
+        LoadDirs();
+    }
+}

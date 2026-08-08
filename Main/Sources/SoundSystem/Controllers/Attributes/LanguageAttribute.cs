@@ -1,7 +1,7 @@
 using System.Globalization;
 using System.Threading;
 using Microsoft.AspNetCore.Mvc.Filters;
-using SoundSystem.Areas.Admin.Common;
+using SoundSystem.Infrastructure.Admin;
 
 namespace SoundSystem.Controllers.Attributes
 {
@@ -12,12 +12,12 @@ namespace SoundSystem.Controllers.Attributes
         public override void OnActionExecuting(ActionExecutingContext filterContext)
         {
             var session = filterContext.HttpContext.Session;
-            var cultureInfoName = session.GetString(Constants.CultureInfo);
+            var cultureInfoName = session.GetString(AdminConstants.CultureInfo);
 
             if (string.IsNullOrEmpty(cultureInfoName))
             {
                 cultureInfoName = "ru";
-                session.SetString(Constants.CultureInfo, cultureInfoName);
+                session.SetString(AdminConstants.CultureInfo, cultureInfoName);
             }
 
             var cultureInfo = new CultureInfo(cultureInfoName);
