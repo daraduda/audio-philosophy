@@ -1,0 +1,66 @@
+@page "/blazor-admin/social-buttons/{Id:int}"
+@attribute [Authorize]
+@using Persistent.Managers
+@inject NavigationManager Nav
+
+<PageTitle>Social Button – Admin</PageTitle>
+
+@if (_item == null)
+{
+    <p>Loading…</p>
+}
+else
+{
+    <div class="command-conetnt">
+        <a href="/blazor-admin/social-buttons/add" class="btn">Add</a>
+        <a href="/blazor-admin/social-buttons/edit/@_item.Id" class="btn">Edit</a>
+        <button class="btn" @onclick="DeleteAsync">Delete</button>
+        <a href="/blazor-admin/social-buttons" class="btn">List</a>
+    </div>
+
+    <div class="title">Social Button</div>
+    <div class="clear"></div>
+
+    <AdminBreadcrumb Items="@(new[] { new AdminBreadcrumb.BreadcrumbItem("Home", "/blazor-admin/dashboard"), new AdminBreadcrumb.BreadcrumbItem("Social Buttons", "/blazor-admin/social-buttons"), new AdminBreadcrumb.BreadcrumbItem(_item?.Name ?? "Detail") })" />
+
+    <div id="data-content">
+        <div class="top-10"><span class="fBold">Id:</span> @_item.Id</div>
+        <div class="top-10"><span class="fBold">Name:</span> @_item.Name</div>
+        <div class="top-10"><span class="fBold">Order:</span> @_item.Order</div>
+        <div class="top-10"><span class="fBold">Status:</span> @(_item.IsActive ? "Active" : "Inactive")</div>
+        <div class="top-10">
+            <div class="fBold">Inner Html:</div>
+            <div class="fArial f12">@((MarkupString)(_item.InnerHtml ?? ""))</div>
+        </div>
+    </div>
+}
+
+@if (_errorMessage != null)
+{
+    <div class="message error">@_errorMessage</div>
+}
+
+@code {
+    [Parameter] public int Id { get; set; }
+
+    private SocialButtons? _item;
+    private string? _errorMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _item = await Task.Run(() => new ManagerRepository().SocialButtonsRepository.GetSocialButton(Id));
+    }
+
+    private async Task DeleteAsync()
+    {
+        try
+        {
+            await Task.Run(() => new ManagerRepository().SocialButtonsRepository.Remove(Id));
+            Nav.NavigateTo("/blazor-admin/social-buttons");
+        }
+        catch (Exception ex)
+        {
+            _errorMessage = $"Delete failed: {ex.Message}";
+        }
+    }
+}

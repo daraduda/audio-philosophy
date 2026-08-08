@@ -1,0 +1,65 @@
+@page "/blazor-admin/features"
+@attribute [Authorize]
+@inject NavigationManager Nav
+
+<PageTitle>Features – Admin</PageTitle>
+
+<div class="command-conetnt">
+    <a class="btn" href="/blazor-admin/features/add">Add Feature</a>
+</div>
+
+<div class="title">Features</div>
+<div class="clear"></div>
+
+<AdminBreadcrumb Items="@(new[] { new AdminBreadcrumb.BreadcrumbItem("Home", "/blazor-admin/dashboard"), new AdminBreadcrumb.BreadcrumbItem("Features") })" />
+
+@if (_features == null)
+{
+    <div class="mleft20 mtop10">Loading...</div>
+}
+else if (_features.Count == 0)
+{
+    <div class="mleft20 mtop10">No features found.</div>
+}
+else
+{
+    <div id="tableContent">
+        <table class="fArial f12" id="tableInner">
+            <thead>
+                <tr>
+                    <th class="Cell_125">Name</th>
+                    <th class="Cell_125">Value</th>
+                    <th class="Cell_50">Products</th>
+                    <th class="Cell_50">Created</th>
+                    <th class="Cell_80">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @{ int _ri = 0; }
+                @foreach (var f in _features)
+                {
+                    <tr class="@(_ri++ % 2 == 1 ? "rowColor" : "")">
+                        <td class="Cell_125">
+                            <a class="linkColor" href="/blazor-admin/features/@f.Id">@f.Name</a>
+                        </td>
+                        <td class="Cell_125">@f.Value</td>
+                        <td class="Cell_50">@(f.Items?.Count ?? 0)</td>
+                        <td class="Cell_50">@f.CreateDate.ToShortDateString()</td>
+                        <td class="Cell_80">
+                            <a class="btn" href="/blazor-admin/features/edit/@f.Id">Edit</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+@code {
+    private IList<Features>? _features;
+
+    protected override void OnInitialized()
+    {
+        _features = new Persistent.Managers.ManagerRepository().FeaturesRepository.GetFeatures();
+    }
+}

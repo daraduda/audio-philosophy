@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+  <!-- Speaker body / cabinet -->
+  <rect x="1" y="11" width="9" height="10" rx="1.5" fill="#2c2c2c"/>
+  <!-- Speaker cone (trapezoid) -->
+  <polygon points="10,9 10,23 20,28 20,4" fill="#2c2c2c"/>
+  <!-- Sound wave 1 (near) -->
+  <path d="M22,12 C26,14.5 26,17.5 22,20"
+        fill="none" stroke="#2c2c2c" stroke-width="2.2" stroke-linecap="round"/>
+  <!-- Sound wave 2 (far) -->
+  <path d="M25,9 C31,12.5 31,19.5 25,23"
+        fill="none" stroke="#2c2c2c" stroke-width="2.2" stroke-linecap="round"/>
+</svg>

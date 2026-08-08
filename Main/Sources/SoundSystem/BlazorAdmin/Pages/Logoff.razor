@@ -1,0 +1,16 @@
+@page "/blazor-admin/logoff"
+@using Microsoft.AspNetCore.Authentication
+@using SoundSystem.Infrastructure.Admin
+@inject IHttpContextAccessor HttpCtx
+@inject NavigationManager Nav
+
+@code {
+    protected override async Task OnInitializedAsync()
+    {
+        var membership = new AdminMembership();
+        membership.LogOff();
+        if (HttpCtx.HttpContext != null)
+            await HttpCtx.HttpContext.SignOutAsync("CookieAuthentication");
+        Nav.NavigateTo("/blazor-admin/login", forceLoad: true);
+    }
+}

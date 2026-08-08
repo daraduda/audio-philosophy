@@ -1,0 +1,73 @@
+@page "/blazor-admin/login"
+@layout LoginLayout
+@using Microsoft.AspNetCore.Authentication
+@using System.Security.Claims
+@using SoundSystem.Infrastructure.Admin
+@inject NavigationManager Nav
+@inject IHttpContextAccessor HttpCtx
+
+<PageTitle>Вход – Admin</PageTitle>
+
+<div id="content-login">
+    <h2>Вход</h2>
+    <br />
+
+    @if (!string.IsNullOrEmpty(_error))
+    {
+        <div class="message error">@_error</div>
+    }
+
+    <EditForm Model="_model" OnValidSubmit="HandleLogin" FormName="login">
+        <div>
+            <InputText @bind-Value="_model.Login" class="globalInput" placeholder="Логин" autocomplete="username" />
+        </div>
+        <div class="mtop10">
+            <InputText @bind-Value="_model.Password" type="password" class="globalInput" placeholder="Пароль" autocomplete="current-password" />
+        </div>
+        <div class="right mtop10">
+            <button type="submit" class="btn">Войти</button>
+        </div>
+    </EditForm>
+</div>
+
+@code {
+    private readonly LoginModel _model = new();
+    private string? _error;
+
+    private async Task HandleLogin()
+    {
+        try
+        {
+            var membership = new AdminMembership();
+            var users = membership.LogOn(_model.Login, CryptographyHelper.GetHashString(_model.Password).ToString());
+
+            if (users == null)
+            {
+                _error = "Falsche E-Mail Login oder Passwort. Bitte versuchen Sie es erneut.";
+                return;
+            }
+
+            // Establish ASP.NET Core auth identity
+            var claims = new[]
+            {
+                new Claim(ClaimTypes.NameIdentifier, users.Id.ToString()),
+                new Claim(ClaimTypes.Name, users.Login ?? string.Empty),
+            };
+            var principal = new ClaimsPrincipal(new ClaimsIdentity(claims, "CookieAuthentication"));
+            await HttpCtx.HttpContext!.SignInAsync("CookieAuthentication", principal);
+
+            Nav.NavigateTo("/blazor-admin/dashboard", forceLoad: true);
+        }
+        catch (Exception ex)
+        {
+            _error = "Fehler beim Login. Bitte versuchen Sie es erneut.";
+            _ = ex;
+        }
+    }
+
+    private sealed class LoginModel
+    {
+        public string Login { get; set; } = string.Empty;
+        public string Password { get; set; } = string.Empty;
+    }
+}

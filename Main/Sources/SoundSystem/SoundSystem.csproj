@@ -10,7 +10,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Compile Remove="Global.asax.cs" />
     <Compile Remove="App_Start\BundleConfig.cs" />
     <Compile Remove="App_Start\WebApiConfig.cs" />
     <Compile Remove="App_Start\FilterConfig.cs" />
@@ -28,7 +27,7 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.1" />
     <PackageReference Include="MySql.EntityFrameworkCore" Version="10.0.1" />
-    <PackageReference Include="log4net" Version="2.0.15" />
+    <PackageReference Include="log4net" Version="3.3.0" />
   </ItemGroup>
 
   <ItemGroup>

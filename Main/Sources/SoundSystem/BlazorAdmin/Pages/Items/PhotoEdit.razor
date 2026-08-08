@@ -1,0 +1,130 @@
+@page "/blazor-admin/items/photo/{PhotoId:int}/edit/{ItemId:int}"
+@attribute [Authorize]
+@using Microsoft.AspNetCore.Hosting
+@using Persistent.Managers
+@using SoundSystem.Areas.Admin.Controllers.Utils
+@inject NavigationManager Nav
+@inject IWebHostEnvironment Env
+
+<PageTitle>Edit Photo – Admin</PageTitle>
+
+@if (_loading)
+{
+    <p>Loading…</p>
+}
+else if (_photo != null)
+{
+    <div class="command-conetnt">
+        <button class="btn" @onclick="SaveAsync">Save</button>
+        <a href="/blazor-admin/items/edit/@ItemId" class="btn">Cancel</a>
+    </div>
+
+    <div class="title">Edit Photo</div>
+    <div class="clear"></div>
+
+    <div id="data-content">
+        <div class="top-10">
+            <img src="@_photo.FileName.Replace('\\', '/')" style="max-height:120px;" alt="current" />
+        </div>
+        <div class="top-10">
+            <div class="fBold">Description:</div>
+            <input type="text" class="globalInput" @bind="_description" />
+        </div>
+        <div class="top-10">
+            <div class="fBold">Replace image:</div>
+            <InputFile OnChange="OnFileSelected" accept="image/*" />
+        </div>
+        <div class="top-10">
+            <label>
+                <input type="checkbox" @bind="_isMain" /> Main photo
+            </label>
+        </div>
+    </div>
+}
+
+@if (_errorMessage != null)
+{
+    <div class="message error">@_errorMessage</div>
+}
+
+@code {
+    [Parameter] public int PhotoId { get; set; }
+    [Parameter] public int ItemId { get; set; }
+
+    private bool _loading = true;
+    private Photos? _photo;
+    private string _description = string.Empty;
+    private bool _isMain;
+    private IBrowserFile? _newFile;
+    private string? _errorMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _photo = await Task.Run(() => new ManagerRepository().PhotosRepository.GetPhotos(PhotoId));
+        if (_photo != null)
+        {
+            _description = _photo.Description ?? string.Empty;
+            _isMain = _photo.IsMain;
+        }
+        _loading = false;
+    }
+
+    private void OnFileSelected(InputFileChangeEventArgs e) => _newFile = e.File;
+
+    private async Task SaveAsync()
+    {
+        if (_photo == null) return;
+        try
+        {
+            string? newFileName = null;
+            if (_newFile != null)
+            {
+                var uploadDir = Path.Combine(Env.ContentRootPath, "Content", "Uploads",
+                    FileTransfer.ImagesDirectoryPath);
+                Directory.CreateDirectory(uploadDir);
+                var destPath = Path.Combine(uploadDir, _newFile.Name);
+                await using var dest = File.OpenWrite(destPath);
+                await using var src = _newFile.OpenReadStream(maxAllowedSize: 20 * 1024 * 1024);
+                await src.CopyToAsync(dest);
+                newFileName = FileTransfer.ImagesDirectoryFull + _newFile.Name;
+            }
+
+            bool capturedIsMain = _isMain;
+            string capturedDesc = _description;
+            int photoId = PhotoId;
+            int itemId = ItemId;
+
+            await Task.Run(() =>
+            {
+                var repo = new ManagerRepository();
+                var photo = repo.PhotosRepository.GetPhotos(photoId);
+                photo.Description = capturedDesc;
+                if (newFileName != null) photo.FileName = newFileName;
+
+                // Update main photo flag across the item's photos
+                if (photo.IsMain != capturedIsMain)
+                {
+                    var item = repo.ItemsRepository.GetItems(itemId);
+                    if (capturedIsMain)
+                    {
+                        var oldMain = item.Photos?.FirstOrDefault(p => p.IsMain);
+                        if (oldMain != null)
+                        {
+                            oldMain.IsMain = false;
+                            repo.PhotosRepository.Save(oldMain);
+                        }
+                    }
+                    photo.IsMain = capturedIsMain;
+                }
+
+                repo.PhotosRepository.Save(photo);
+            });
+
+            Nav.NavigateTo($"/blazor-admin/items/edit/{ItemId}");
+        }
+        catch (Exception ex)
+        {
+            _errorMessage = $"Save failed: {ex.Message}";
+        }
+    }
+}

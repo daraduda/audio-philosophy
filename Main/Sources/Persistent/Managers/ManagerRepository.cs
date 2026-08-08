@@ -19,6 +19,7 @@ namespace Persistent.Managers
 		private NavigationsRepository _navigationsRepository;
 		private SocialBarsRepository _socialBarsRepository;
 		private SocialButtonsRepository _socialButtonsRepository;
+		private HomeServiceButtonsRepository _homeServiceButtonsRepository;
 
 		public static string ConnectionString { get; set; } = string.Empty;
 
@@ -88,6 +89,11 @@ namespace Persistent.Managers
 		{
 			get { return _socialButtonsRepository ?? (_socialButtonsRepository = new SocialButtonsRepository(_soundSystemDbContext)); }
 
+		}
+
+		public IHomeServiceButtonsRepository HomeServiceButtonsRepository
+		{
+			get { return _homeServiceButtonsRepository ?? (_homeServiceButtonsRepository = new HomeServiceButtonsRepository(_soundSystemDbContext)); }
 		}
 	}
 }

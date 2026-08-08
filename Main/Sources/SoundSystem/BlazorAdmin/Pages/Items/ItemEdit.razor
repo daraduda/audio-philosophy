@@ -1,0 +1,214 @@
+@page "/blazor-admin/items/edit/{Id:int}"
+@attribute [Authorize]
+@using Microsoft.AspNetCore.Hosting
+@using Persistent.Managers
+@using SoundSystem.Areas.Admin.Controllers.Utils
+@inject NavigationManager Nav
+@inject IWebHostEnvironment Env
+
+<PageTitle>Edit Product – Admin</PageTitle>
+
+@if (_loading)
+{
+    <p>Loading…</p>
+}
+else if (_item != null)
+{
+    <div class="command-conetnt">
+        <button class="btn" @onclick="SaveAsync" disabled="@_saving">Save</button>
+        <a href="/blazor-admin/items/view/@_item.Id" class="btn">Cancel</a>
+    </div>
+
+    <div class="title">@_item.Name</div>
+    <div class="clear"></div>
+
+    <AdminBreadcrumb Items="@(new[] { new AdminBreadcrumb.BreadcrumbItem("Home", "/blazor-admin/dashboard"), new AdminBreadcrumb.BreadcrumbItem("Categories", "/blazor-admin/categories"), new AdminBreadcrumb.BreadcrumbItem(_item.Name, $"/blazor-admin/items/view/{_item.Id}"), new AdminBreadcrumb.BreadcrumbItem("Edit") })" />
+
+    <div id="data-content">
+        <div class="top-10">
+            <div class="fBold">Name:</div>
+            <input type="text" class="globalInput" @bind="_name" />
+        </div>
+        <div class="top-10">
+            <div class="fBold">Description:</div>
+            <textarea class="globalInput" @bind="_description" rows="5"></textarea>
+        </div>
+        <div class="top-10">
+            <div class="fBold">Technology Description:</div>
+            <textarea class="globalInput" @bind="_techDescription" rows="5"></textarea>
+        </div>
+
+        <!-- Existing photos -->
+        @if (_item.Photos?.Count > 0)
+        {
+            <div class="top-10">
+                <div class="fBold">Current Photos:</div>
+                <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:8px;">
+                    @foreach (var photo in _item.Photos)
+                    {
+                        <div style="text-align:center;border:1px solid #ccc;padding:6px;">
+                            <img src="@photo.FileName.Replace('\\', '/')" style="max-height:80px;max-width:120px;display:block;" alt="" />
+                            <div class="f12">
+                                <label>
+                                    <input type="radio" name="mainPhoto" value="@photo.Id"
+                                           checked="@photo.IsMain"
+                                           @onchange="() => SetMainPhoto(photo.Id)" />
+                                    Main
+                                </label>
+                                &nbsp;
+                                <a href="/blazor-admin/items/photo/@photo.Id/edit/@_item.Id" class="btn">Edit</a>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+
+        <!-- Upload new photo -->
+        <div class="top-10">
+            <div class="fBold">Add Photo:</div>
+            <InputFile OnChange="OnFileSelected" accept="image/*" />
+        </div>
+
+        <!-- Features -->
+        <div class="top-10">
+            <div class="fBold">Features:</div>
+            @foreach (var f in _allFeatures)
+            {
+                <label style="display:block;margin:2px 0;">
+                    <input type="checkbox"
+                           checked="@_selectedFeatureIds.Contains(f.Id)"
+                           @onchange="e => ToggleFeature(f.Id, (bool)e.Value!)" />
+                    @f.Name – @f.Value
+                </label>
+            }
+        </div>
+    </div>
+}
+
+@if (_errorMessage != null)
+{
+    <div class="message error">@_errorMessage</div>
+}
+
+@code {
+    [Parameter] public int Id { get; set; }
+
+    private bool _loading = true;
+    private Items? _item;
+    private string _name = string.Empty;
+    private string _description = string.Empty;
+    private string _techDescription = string.Empty;
+    private IBrowserFile? _newPhotoFile;
+    private IList<Features> _allFeatures = new List<Features>();
+    private HashSet<int> _selectedFeatureIds = new();
+    private int? _mainPhotoId;
+    private bool _saving;
+    private string? _errorMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var repo = new ManagerRepository();
+        _item = await Task.Run(() => repo.ItemsRepository.GetItems(Id));
+        _allFeatures = await Task.Run(() => repo.FeaturesRepository.GetFeatures());
+
+        if (_item != null)
+        {
+            _name = _item.Name ?? string.Empty;
+            _description = _item.Description ?? string.Empty;
+            _techDescription = _item.TechnologyDescription ?? string.Empty;
+            _selectedFeatureIds = _item.Features?.Select(f => f.Id).ToHashSet() ?? new HashSet<int>();
+            _mainPhotoId = _item.Photos?.FirstOrDefault(p => p.IsMain)?.Id;
+        }
+        _loading = false;
+    }
+
+    private void OnFileSelected(InputFileChangeEventArgs e)
+    {
+        _newPhotoFile = e.File;
+    }
+
+    private void ToggleFeature(int id, bool selected)
+    {
+        if (selected) _selectedFeatureIds.Add(id);
+        else _selectedFeatureIds.Remove(id);
+    }
+
+    private void SetMainPhoto(int photoId)
+    {
+        _mainPhotoId = photoId;
+    }
+
+    private async Task SaveAsync()
+    {
+        if (_item == null) return;
+        _saving = true;
+        _errorMessage = null;
+
+        try
+        {
+            // Upload new photo if selected
+            Photos? newPhoto = null;
+            if (_newPhotoFile != null)
+            {
+                var uploadDir = Path.Combine(Env.ContentRootPath, "Content", "Uploads",
+                    FileTransfer.ImagesDirectoryPath);
+                Directory.CreateDirectory(uploadDir);
+                var destPath = Path.Combine(uploadDir, _newPhotoFile.Name);
+                await using var dest = File.OpenWrite(destPath);
+                await using var src = _newPhotoFile.OpenReadStream(maxAllowedSize: 20 * 1024 * 1024);
+                await src.CopyToAsync(dest);
+                newPhoto = new Photos
+                {
+                    FileName = FileTransfer.ImagesDirectoryFull + _newPhotoFile.Name,
+                    Description = "Home Sound System",
+                    IsMain = _item.Photos?.Count == 0,
+                    CreateDate = DateTime.Now
+                };
+            }
+
+            int capturedMainPhotoId = _mainPhotoId ?? 0;
+            var capturedFeatureIds = _selectedFeatureIds.ToList();
+            int itemId = _item.Id;
+
+            await Task.Run(() =>
+            {
+                var repo = new ManagerRepository();
+                var fresh = repo.ItemsRepository.GetItems(itemId);
+                fresh.Name = _name;
+                fresh.Description = _description;
+                fresh.TechnologyDescription = _techDescription;
+                fresh.UpdateDate = DateTime.Now;
+
+                // Update main photo flag
+                if (capturedMainPhotoId > 0 && fresh.Photos != null)
+                {
+                    foreach (var p in fresh.Photos)
+                        p.IsMain = (p.Id == capturedMainPhotoId);
+                }
+
+                // Replace feature collection
+                var features = capturedFeatureIds
+                    .Select(id => repo.FeaturesRepository.GetFeatures(id))
+                    .ToList();
+                fresh.Features = features;
+
+                // Attach new photo
+                if (newPhoto != null)
+                {
+                    fresh.Photos ??= new List<Photos>();
+                    fresh.Photos.Add(newPhoto);
+                }
+
+                repo.ItemsRepository.Save(fresh);
+            });
+
+            Nav.NavigateTo($"/blazor-admin/items/view/{_item.Id}");
+        }
+        catch (Exception ex)
+        {
+            _errorMessage = $"Save failed: {ex.Message}";
+            _saving = false;
+        }
+    }
+}

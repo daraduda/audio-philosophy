@@ -1,0 +1,69 @@
+@page "/blazor-admin/categories"
+@attribute [Authorize]
+@using Persistent.Managers
+
+<PageTitle>Categories – Admin</PageTitle>
+
+<div class="command-conetnt">
+    <a href="/blazor-admin/categories/add" class="btn">Add</a>
+</div>
+
+<div class="title">Categories</div>
+<div class="clear"></div>
+
+<AdminBreadcrumb Items="@(new[] { new AdminBreadcrumb.BreadcrumbItem("Home", "/blazor-admin/dashboard"), new AdminBreadcrumb.BreadcrumbItem("Categories") })" />
+
+@if (_loading)
+{
+    <p>Loading…</p>
+}
+else if (_items != null)
+{
+    <div id="tableContent">
+        <table class="fArial f12" id="tableInner">
+            <thead>
+                <tr>
+                    <th class="Cell_50">Image</th>
+                    <th class="Cell_155">Name</th>
+                    <th class="Cell_50">Visible</th>
+                    <th class="Cell_50">Created</th>
+                    <th class="Cell_80">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @{ int _ri = 0; }
+                @foreach (var item in _items)
+                {
+                    <tr class="@(_ri++ % 2 == 1 ? "rowColor" : "")">  
+                        <td class="Cell_50">
+                            @if (!string.IsNullOrEmpty(item.ImagePath))
+                            {
+                                <img src="@item.ImagePath" style="max-height:40px;max-width:60px;" alt="img" />
+                            }
+                        </td>
+                        <td class="Cell_155">
+                            @(item.Translations.Count > 0 ? item.Translations[0].Name : "")
+                        </td>
+                        <td class="Cell_50">@(item.IsShowCategory ? "Yes" : "No")</td>
+                        <td class="Cell_50">@item.CreateDate.ToShortDateString()</td>
+                        <td class="Cell_80">
+                            <a href="/blazor-admin/items/@item.Id" class="btn">Products</a>
+                            <a href="/blazor-admin/categories/edit/@item.Id" class="btn">Edit</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+@code {
+    private bool _loading = true;
+    private IList<Category>? _items;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _items = await Task.Run(() => new ManagerRepository().CategoryRepository.GetCategories());
+        _loading = false;
+    }
+}

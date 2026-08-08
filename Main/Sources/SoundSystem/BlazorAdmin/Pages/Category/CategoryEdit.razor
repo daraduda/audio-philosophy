@@ -1,0 +1,129 @@
+@page "/blazor-admin/categories/edit/{Id:int}"
+@attribute [Authorize]
+@using Microsoft.AspNetCore.Hosting
+@using Persistent.Managers
+@using SoundSystem.Areas.Admin.Controllers.Utils
+@inject NavigationManager Nav
+@inject IWebHostEnvironment Env
+
+<PageTitle>Edit Category – Admin</PageTitle>
+
+@if (_loading)
+{
+    <p>Loading…</p>
+}
+else if (_item != null)
+{
+    <div class="command-conetnt">
+        <button class="btn" @onclick="SaveAsync">Save</button>
+        <a href="/blazor-admin/categories" class="btn">Cancel</a>
+    </div>
+
+    <div class="title">Categories</div>
+    <div class="clear"></div>
+
+    <AdminBreadcrumb Items="@(new[] { new AdminBreadcrumb.BreadcrumbItem("Home", "/blazor-admin/dashboard"), new AdminBreadcrumb.BreadcrumbItem("Categories", "/blazor-admin/categories"), new AdminBreadcrumb.BreadcrumbItem("Edit") })" />
+
+    <div id="data-content">
+        <div class="top-10">
+            <div class="left fBold">Name:</div><br />
+            <input type="text" class="globalInput" @bind="_name" />
+            <div class="clear"></div>
+        </div>
+        <div class="top-10">
+            <div class="left fBold">Html:</div><br />
+            <textarea class="globalInput" @bind="_html" rows="6"></textarea>
+            <div class="clear"></div>
+        </div>
+        <div class="top-10">
+            <div class="left fBold">Current Image:</div><br />
+            @if (!string.IsNullOrEmpty(_item.ImagePath))
+            {
+                <img src="@_item.ImagePath" style="max-height:80px;" alt="current" />
+            }
+            <div class="left fBold mtop20">Replace Image:</div><br />
+            <InputFile OnChange="OnFileSelected" accept="image/*" />
+            <div class="clear"></div>
+        </div>
+        <div class="top-10">
+            <label>
+                <input type="checkbox" @bind="_isVisible" /> Visible
+            </label>
+        </div>
+    </div>
+}
+
+@if (_errorMessage != null)
+{
+    <div class="message error">@_errorMessage</div>
+}
+
+@code {
+    [Parameter] public int Id { get; set; }
+
+    private bool _loading = true;
+    private Category? _item;
+    private string _name = string.Empty;
+    private string _html = string.Empty;
+    private bool _isVisible;
+    private IBrowserFile? _selectedFile;
+    private string? _errorMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _item = await Task.Run(() => new ManagerRepository().CategoryRepository.GetCategory(Id));
+        if (_item != null)
+        {
+            _isVisible = _item.IsShowCategory;
+            if (_item.Translations.Count > 0)
+            {
+                _name = _item.Translations[0].Name ?? string.Empty;
+                _html = _item.Translations[0].Html ?? string.Empty;
+            }
+        }
+        _loading = false;
+    }
+
+    private void OnFileSelected(InputFileChangeEventArgs e)
+    {
+        _selectedFile = e.File;
+    }
+
+    private async Task SaveAsync()
+    {
+        if (_item == null) return;
+        try
+        {
+            string? newImagePath = null;
+
+            if (_selectedFile != null)
+            {
+                var uploadDir = Path.Combine(Env.ContentRootPath, "Content", "Uploads",
+                    FileTransfer.ImagesDirectoryCategoryPath);
+                Directory.CreateDirectory(uploadDir);
+                var destPath = Path.Combine(uploadDir, _selectedFile.Name);
+                await using var dest = File.OpenWrite(destPath);
+                await using var src = _selectedFile.OpenReadStream(maxAllowedSize: 10 * 1024 * 1024);
+                await src.CopyToAsync(dest);
+                newImagePath = FileTransfer.ImagesDirectoryCategoryFull + _selectedFile.Name;
+            }
+
+            await Task.Run(() =>
+            {
+                var repo = new ManagerRepository();
+                var fresh = repo.CategoryRepository.GetCategory(_item.Id);
+                fresh.Translations[0].Name = _name;
+                fresh.Translations[0].Html = _html;
+                fresh.IsShowCategory = _isVisible;
+                if (newImagePath != null) fresh.ImagePath = newImagePath;
+                repo.CategoryRepository.Save(fresh);
+            });
+
+            Nav.NavigateTo("/blazor-admin/categories");
+        }
+        catch (Exception ex)
+        {
+            _errorMessage = $"Save failed: {ex.Message}";
+        }
+    }
+}

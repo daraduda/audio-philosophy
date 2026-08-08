@@ -7,10 +7,12 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Components.Authorization;
 using Persistent;
 using Persistent.Contenxt;
 using SoundSystem.Controllers;
 using SoundSystem.Infrastructure;
+using SoundSystem.BlazorAdmin.Auth;
 using BizicoSoft.Solution.Web.Cookie;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -30,6 +32,14 @@ builder.Services.AddMemoryCache();
 builder.Services.AddDbContext<SoundSystemDbContext>(options =>
     options.UseMySQL(builder.Configuration.GetConnectionString("DefaultConnection")));
 
+// Add Blazor Server support for the admin area
+builder.Services.AddRazorComponents()
+    .AddInteractiveServerComponents();
+builder.Services.AddCascadingAuthenticationState();
+builder.Services.AddScoped<AdminAuthStateProvider>();
+builder.Services.AddScoped<AuthenticationStateProvider>(sp =>
+    sp.GetRequiredService<AdminAuthStateProvider>());
+
 // Add session support
 builder.Services.AddSession(options =>
 {
@@ -42,9 +52,9 @@ builder.Services.AddSession(options =>
 builder.Services.AddAuthentication("CookieAuthentication")
     .AddCookie("CookieAuthentication", options =>
     {
-        options.LoginPath = "/Admin/Users/LogOn";
-        options.LogoutPath = "/Admin/Users/LogOff";
-        options.AccessDeniedPath = "/Admin/Users/AccessDenied";
+        options.LoginPath = "/blazor-admin/login";
+        options.LogoutPath = "/blazor-admin/logoff";
+        options.AccessDeniedPath = "/blazor-admin/login";
     });
 
 // Add logging
@@ -104,6 +114,8 @@ app.UseRouting();
 app.UseAuthentication();
 app.UseAuthorization();
 
+app.UseAntiforgery();
+
 app.UseSession();
 
 app.MapControllerRoute(
@@ -130,5 +142,9 @@ app.MapControllerRoute(
     pattern: "{controller=Home}/{action=Index}/{id?}");
 
 app.MapControllers();
+
+// Blazor Server for the new admin area – must come after MVC routes
+app.MapRazorComponents<SoundSystem.BlazorAdmin.App>()
+    .AddInteractiveServerRenderMode();
 
 app.Run();

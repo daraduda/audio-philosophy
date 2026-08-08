@@ -1,0 +1,307 @@
+@page "/blazor-admin/file-manager/{DirName}"
+@attribute [Authorize]
+@using SoundSystem.Areas.Admin.Controllers.Utils
+@inject NavigationManager Nav
+@inject IJSRuntime JS
+@inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment Env
+
+<PageTitle>Files – @DirName – Admin</PageTitle>
+
+<div class="command-conetnt">
+    <a class="btn" href="/blazor-admin/file-manager/@Uri.EscapeDataString(DirName)/upload">Upload Files</a>
+    <button class="btn" @onclick="ToggleView">@(_viewMode == "list" ? "Grid View" : "List View")</button>
+    <a class="btn" href="/blazor-admin/file-manager">Back to Directories</a>
+</div>
+
+<div class="title">Files in @DirName</div>
+<div class="clear"></div>
+
+<AdminBreadcrumb Items="@(new[] { new AdminBreadcrumb.BreadcrumbItem("Home", "/blazor-admin/dashboard"), new AdminBreadcrumb.BreadcrumbItem("File Manager", "/blazor-admin/file-manager"), new AdminBreadcrumb.BreadcrumbItem(DirName) })" />
+
+@if (_error != null)
+{
+    <div class="message error">@_error</div>
+}
+@if (_success != null)
+{
+    <div class="message">@_success</div>
+}
+
+@if (_files.Length == 0 && _error == null)
+{
+    <div class="mleft20 mtop10">No files in this directory.</div>
+}
+else if (_viewMode == "grid")
+{
+    <div style="display:flex;flex-wrap:wrap;gap:12px;padding:16px 0;">
+        @foreach (var f in SortedFiles)
+        {
+            <div style="width:150px;border:1px solid #ccc;border-radius:4px;padding:8px;text-align:center;background:#fafafa;">
+                @if (IsImage(f.Name))
+                {
+                    <a href="/blazor-admin/file-manager/@Uri.EscapeDataString(DirName)/@Uri.EscapeDataString(f.Name)">
+                        <img src="/Content/Uploads/@DirName/@f.Name"
+                             style="width:130px;height:100px;object-fit:contain;" alt="@f.Name" />
+                    </a>
+                }
+                else
+                {
+                    <a href="/blazor-admin/file-manager/@Uri.EscapeDataString(DirName)/@Uri.EscapeDataString(f.Name)"
+                       style="display:block;width:130px;height:100px;line-height:100px;font-size:40px;text-decoration:none;">
+                        📄
+                    </a>
+                }
+                <div class="fArial f11" style="word-break:break-all;margin-top:4px;font-weight:bold;">
+                    <a class="linkColor" href="/blazor-admin/file-manager/@Uri.EscapeDataString(DirName)/@Uri.EscapeDataString(f.Name)">
+                        @TruncateName(f.Name)
+                    </a>
+                </div>
+                <div class="fArial f11" style="color:#888;">@FormatSize(f.Length)</div>
+                <button class="btn" style="margin-top:4px;width:100%;" @onclick="() => CopyUrlAsync(f.Name)">
+                    @(_copiedFile == f.Name ? "✓ Copied!" : "Copy URL")
+                </button>
+            </div>
+        }
+    </div>
+}
+else
+{
+    <div id="tableContent">
+        <table class="fArial f12" id="tableInner">
+            <thead>
+                <tr>
+                    <th style="width:54px;">Preview</th>
+                    <th class="Cell_125" style="cursor:pointer;" @onclick='() => Sort("Name")'>
+                        File Name @SortIcon("Name")
+                    </th>
+                    <th class="Cell_200">URL</th>
+                    <th class="Cell_50" style="cursor:pointer;" @onclick='() => Sort("Size")'>
+                        Size @SortIcon("Size")
+                    </th>
+                    <th class="Cell_50" style="cursor:pointer;" @onclick='() => Sort("Created")'>
+                        Created @SortIcon("Created")
+                    </th>
+                    <th class="Cell_125">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var f in SortedFiles)
+                {
+                    <tr>
+                        <td style="width:54px;text-align:center;padding:2px;">
+                            @if (IsImage(f.Name))
+                            {
+                                <a href="/blazor-admin/file-manager/@Uri.EscapeDataString(DirName)/@Uri.EscapeDataString(f.Name)">
+                                    <img src="/Content/Uploads/@DirName/@f.Name"
+                                         style="width:48px;height:36px;object-fit:contain;" alt="@f.Name" />
+                                </a>
+                            }
+                            else
+                            {
+                                <span style="font-size:22px;">📄</span>
+                            }
+                        </td>
+                        <td class="Cell_125">
+                            @if (_renamingFile == f.Name)
+                            {
+                                <input type="text" class="globalInput" style="width:160px;"
+                                       @bind="_renameInput" @bind:event="oninput"
+                                       @onkeydown="e => OnRenameKeyDown(e, f.FullName, f.Name)" />
+                            }
+                            else
+                            {
+                                <a class="linkColor" href="/blazor-admin/file-manager/@Uri.EscapeDataString(DirName)/@Uri.EscapeDataString(f.Name)">
+                                    @f.Name
+                                </a>
+                            }
+                        </td>
+                        <td class="Cell_200">
+                            <span class="fArial f11" style="color:#555;">/Content/Uploads/@DirName/@f.Name</span>
+                            <button class="btn" style="margin-left:4px;padding:1px 6px;font-size:11px;"
+                                    @onclick="() => CopyUrlAsync(f.Name)">
+                                @(_copiedFile == f.Name ? "✓" : "📋")
+                            </button>
+                        </td>
+                        <td class="Cell_50">@FormatSize(f.Length)</td>
+                        <td class="Cell_50">@f.CreationTime.ToShortDateString()</td>
+                        <td class="Cell_125" style="white-space:nowrap;">
+                            @if (_deleteConfirmFile == f.Name)
+                            {
+                                <span class="fArial f11">Delete?&nbsp;</span>
+                                <button class="btn" @onclick="() => ConfirmDeleteAsync(f.FullName, f.Name)">Yes</button>
+                                <button class="btn" @onclick="() => _deleteConfirmFile = null">No</button>
+                            }
+                            else if (_renamingFile == f.Name)
+                            {
+                                <button class="btn" @onclick="() => CommitRename(f.FullName, f.Name)"
+                                        disabled="@string.IsNullOrWhiteSpace(_renameInput)">Save</button>
+                                <button class="btn" @onclick="CancelRename">Cancel</button>
+                            }
+                            else
+                            {
+                                <button class="btn" @onclick="() => StartRename(f.Name)">Rename</button>
+                                <button class="btn" @onclick="() => { _deleteConfirmFile = f.Name; _error = null; }">Delete</button>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+@code {
+    [Parameter] public string DirName { get; set; } = string.Empty;
+
+    private FileInfo[] _files = Array.Empty<FileInfo>();
+    private string? _error;
+    private string? _success;
+    private string _viewMode = "list";
+
+    // Sort
+    private string _sortColumn = "Name";
+    private bool _sortAsc = true;
+
+    // Rename
+    private string? _renamingFile;
+    private string _renameInput = string.Empty;
+
+    // Delete confirm
+    private string? _deleteConfirmFile;
+
+    // Copy feedback
+    private string? _copiedFile;
+
+    private static readonly HashSet<string> ImageExts =
+        new(StringComparer.OrdinalIgnoreCase) { ".jpg", ".jpeg", ".png", ".gif", ".webp", ".svg", ".bmp", ".ico" };
+
+    private static bool IsImage(string name) => ImageExts.Contains(Path.GetExtension(name));
+
+    private static string FormatSize(long bytes)
+    {
+        if (bytes < 1024) return $"{bytes} B";
+        if (bytes < 1024 * 1024) return $"{bytes / 1024.0:F1} KB";
+        return $"{bytes / (1024.0 * 1024):F1} MB";
+    }
+
+    private static string TruncateName(string name) =>
+        name.Length <= 16 ? name : name[..13] + "...";
+
+    private IEnumerable<FileInfo> SortedFiles => _sortColumn switch
+    {
+        "Size"    => _sortAsc ? _files.OrderBy(f => f.Length) : _files.OrderByDescending(f => f.Length),
+        "Created" => _sortAsc ? _files.OrderBy(f => f.CreationTime) : _files.OrderByDescending(f => f.CreationTime),
+        _         => _sortAsc ? _files.OrderBy(f => f.Name, StringComparer.OrdinalIgnoreCase)
+                              : _files.OrderByDescending(f => f.Name, StringComparer.OrdinalIgnoreCase)
+    };
+
+    private string SortIcon(string column) =>
+        _sortColumn == column ? (_sortAsc ? "↑" : "↓") : "";
+
+    protected override void OnParametersSet() => LoadFiles();
+
+    private void LoadFiles()
+    {
+        if (string.IsNullOrWhiteSpace(DirName) || DirName.Contains("..") || Path.IsPathRooted(DirName))
+        {
+            _error = "Invalid directory.";
+            return;
+        }
+        var dir = FileTransfer.GetDirectoryInfo(Path.Combine(Env.ContentRootPath, "Content", "Uploads", DirName));
+        _files = dir.Exists ? dir.GetFiles() : Array.Empty<FileInfo>();
+    }
+
+    private void Sort(string column)
+    {
+        if (_sortColumn == column) _sortAsc = !_sortAsc;
+        else { _sortColumn = column; _sortAsc = true; }
+    }
+
+    private void ToggleView() => _viewMode = _viewMode == "list" ? "grid" : "list";
+
+    // --- Copy URL ---
+
+    private async Task CopyUrlAsync(string fileName)
+    {
+        var url = $"{Nav.BaseUri.TrimEnd('/')}/Content/Uploads/{DirName}/{fileName}";
+        try
+        {
+            await JS.InvokeVoidAsync("navigator.clipboard.writeText", url);
+            _copiedFile = fileName;
+            _ = Task.Delay(2000).ContinueWith(_ => InvokeAsync(() =>
+            {
+                _copiedFile = null;
+                StateHasChanged();
+            }));
+        }
+        catch
+        {
+            _error = "Clipboard not available (requires HTTPS or localhost).";
+        }
+    }
+
+    // --- Rename ---
+
+    private void StartRename(string fileName)
+    {
+        _renamingFile = fileName;
+        _renameInput = fileName;
+        _deleteConfirmFile = null;
+        _error = null;
+        _success = null;
+    }
+
+    private void CancelRename()
+    {
+        _renamingFile = null;
+        _renameInput = string.Empty;
+    }
+
+    private void OnRenameKeyDown(KeyboardEventArgs e, string fullPath, string oldName)
+    {
+        if (e.Key == "Enter") CommitRename(fullPath, oldName);
+        else if (e.Key == "Escape") CancelRename();
+    }
+
+    private void CommitRename(string fullPath, string oldName)
+    {
+        var newName = _renameInput.Trim();
+        if (string.IsNullOrEmpty(newName) || newName == oldName) { CancelRename(); return; }
+        if (newName.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 || newName.Contains(".."))
+        {
+            _error = "Invalid file name.";
+            return;
+        }
+        var uploadRoot = Path.GetFullPath(Path.Combine(Env.ContentRootPath, "Content", "Uploads"));
+        var target = Path.GetFullPath(fullPath);
+        if (!target.StartsWith(uploadRoot, StringComparison.OrdinalIgnoreCase))
+        {
+            _error = "Access denied.";
+            return;
+        }
+        var ok = FileTransfer.RenameFile(fullPath, newName);
+        _renamingFile = null;
+        _renameInput = string.Empty;
+        if (ok) { _success = $"Renamed to '{newName}'."; _error = null; }
+        else { _error = "Rename failed."; }
+        LoadFiles();
+    }
+
+    // --- Delete ---
+
+    private async Task ConfirmDeleteAsync(string fullPath, string fileName)
+    {
+        _deleteConfirmFile = null;
+        var uploadRoot = Path.GetFullPath(Path.Combine(Env.ContentRootPath, "Content", "Uploads"));
+        var target = Path.GetFullPath(fullPath);
+        if (!target.StartsWith(uploadRoot, StringComparison.OrdinalIgnoreCase))
+        {
+            _error = "Access denied.";
+            return;
+        }
+        await Task.Run(() => FileTransfer.DeleteFile(fullPath));
+        _success = $"'{fileName}' deleted.";
+        _error = null;
+        LoadFiles();
+    }
+}

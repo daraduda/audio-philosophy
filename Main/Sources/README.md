@@ -10,7 +10,7 @@ A multi-language Hi-Fi product catalog built with ASP.NET Core 10.0 (MVC + Razor
 | Database | MySQL 8+ |
 | ORM | Entity Framework Core 10.0.1 |
 | MySQL Driver | MySql.EntityFrameworkCore 10.0.1 |
-| Logging | log4net 2.0.15 |
+| Logging | log4net 3.3.0 |
 | Authentication | Cookie-based sessions |
 | Architecture | 3-layer: `SoundSystem` / `Model` / `Persistent` |
 
